@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
+  import { getCurrentWebview } from '@tauri-apps/api/webview'
   import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2 } from '@lucide/svelte'
 
   type Status = {
@@ -49,7 +50,37 @@
     const timer = setInterval(() => refresh().catch((e) => (error = String(e))), 500)
     return () => clearInterval(timer)
   })
+
+  onMount(() => {
+    if (!desktop) return
+    const unlisten = getCurrentWebview().onDragDropEvent(async ({ payload }) => {
+      if (payload.type !== 'drop') return
+      await run('player_drop', { paths: payload.paths })
+      if (!error) await run('player_volume', { volume })
+    })
+    return () => { unlisten.then((stop) => stop()) }
+  })
+
+  function key(e: KeyboardEvent) {
+    if (!desktop || e.altKey || e.metaKey) return
+    const target = e.target as HTMLElement
+    if (target.matches('input:not([type=range]), textarea, select')) return
+    const slider = target.matches('input[type=range]')
+    let action: (() => void) | undefined
+    if (e.code === 'Space' && !e.ctrlKey) action = () => { if (!e.repeat) run('player_toggle') }
+    else if (e.ctrlKey && e.code === 'KeyO') action = () => pick('player_open')
+    else if (e.ctrlKey && e.code === 'ArrowRight') action = () => run('player_next')
+    else if (e.ctrlKey && e.code === 'ArrowLeft') action = () => run('player_prev')
+    else if (e.ctrlKey && e.code === 'ArrowUp') action = () => setVolume(Math.min(100, volume + 5))
+    else if (e.ctrlKey && e.code === 'ArrowDown') action = () => setVolume(Math.max(0, volume - 5))
+    else if (!slider && e.code === 'ArrowRight') action = () => seek(status.position + 5)
+    else if (!slider && e.code === 'ArrowLeft') action = () => seek(Math.max(0, status.position - 5))
+    if (!action) return
+    e.preventDefault()
+    action()
+  }
 </script>
+<svelte:window onkeydown={key} />
 <footer>
   <div class="meta">
     <span class="title">{status.title ?? 'No media loaded'}</span>

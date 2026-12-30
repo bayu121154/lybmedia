@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.6.0', title: 'Drag and drop dan shortcut', notes: 'Seret file ke jendela. Spasi, panah, dan Ctrl+O.' },
   { version: '0.5.0', title: 'Antrean dan kontrol lagu', notes: 'Pilih banyak file, Next/Previous, Shuffle, Repeat, dan lanjut otomatis.' },
   { version: '0.4.0', title: 'Seek dan volume', notes: 'Geser posisi lagu dan atur volume.' },
   { version: '0.3.1', title: 'Format lengkap', notes: 'Semua format audio bisa dipilih. Video masih suara saja.' },

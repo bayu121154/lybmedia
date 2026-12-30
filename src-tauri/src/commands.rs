@@ -107,3 +107,20 @@ mod tests {
         assert!(!info.version.is_empty());
     }
 }
+
+fn is_media(path: &str) -> bool {
+    const EXT: &[&str] = &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif", "mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"];
+    let path = std::path::Path::new(path);
+    path.is_file()
+        && path.extension().and_then(|e| e.to_str()).is_some_and(|e| EXT.contains(&e.to_ascii_lowercase().as_str()))
+}
+
+#[tauri::command]
+pub fn player_drop(player: State<'_, Player>, paths: Vec<String>) -> Result<(), String> {
+    let media: Vec<String> = paths.into_iter().filter(|p| is_media(p)).collect();
+    if media.is_empty() {
+        return Err("Tidak ada file media yang didukung".into());
+    }
+    with_player(&player, true, |c| c.open_many(media))?;
+    Ok(())
+}
