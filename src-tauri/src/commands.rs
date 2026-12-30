@@ -25,7 +25,7 @@ fn pick_media(app: &tauri::AppHandle) -> Result<Vec<String>, String> {
     let Some(files) = app.dialog().file()
         .add_filter("Semua media", all)
         .add_filter("Audio", audio)
-        .add_filter("Video (suara saja)", video)
+        .add_filter("Video", video)
         .blocking_pick_files()
     else {
         return Ok(Vec::new());

@@ -27,15 +27,18 @@ pub struct Controller {
 
 impl Controller {
     pub fn new(extra: &[(&str, &str)]) -> Result<Self, String> {
-        let mut options = vec![("vid", "no"), ("audio-display", "no"), ("idle", "yes"), ("keep-open", "yes")];
+        let mut options = vec![("vid", "auto"), ("hwdec", "auto-safe"), ("title", "LYBMEDIA - ${media-title}"), ("audio-display", "no"), ("idle", "yes"), ("keep-open", "yes")];
         options.extend_from_slice(extra);
-        Ok(Self { mpv: Mpv::new(&options)?, queue: Queue::default(), loaded: false, eof_handled: false })
+        let mpv = Mpv::new(&options)?;
+        mpv.command(&["keybind", "CLOSE_WIN", "set pause yes; set vid no"])?;
+        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false })
     }
 
     fn load_current(&mut self) -> Result<(), String> {
         let Some(path) = self.queue.current().map(str::to_string) else {
             return Ok(());
         };
+        self.mpv.set("vid", "auto")?;
         self.mpv.set("pause", "no")?;
         self.mpv.command(&["loadfile", &path])?;
         self.loaded = true;
