@@ -1,0 +1,12 @@
+:root {
+  --bg-primary: #0B0D12; --bg-sidebar: #11151D; --bg-surface: #181D27; --bg-hover: #222938;
+  --accent-primary: #8B5CF6; --accent-secondary: #22D3EE;
+  --text-primary: #F8FAFC; --text-secondary: #8490A3; --border-color: #252B36;
+  --success: #22C55E; --warning: #F59E0B; --error: #EF4444;
+  font-family: Inter, system-ui, sans-serif; font-size: 14px; color-scheme: dark;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--bg-hover) transparent; }
+body { margin: 0; background: var(--bg-primary); color: var(--text-primary); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 2px; }
