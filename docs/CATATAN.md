@@ -2,7 +2,7 @@
 Status: v0.2.0 dites di browser Codespaces. Belum di-build ulang ke Windows.
 
 ## Belum selesai
-- [ ] Link GitHub, Instagram, Threads, Telegram
+- [x] Link GitHub, Instagram, Threads, Telegram
 - [ ] Link donasi dan gambar QRIS (public/donasi.png)
 - [ ] Pilih tema default (Dark Glass / LYB Red)
 - [ ] Appearance: warna aksen, efek kaca, animasi
