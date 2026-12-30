@@ -1,7 +1,7 @@
 # Roadmap
 - [x] Phase 0: inspection
-- [ ] Phase 1: UI foundation (nearly done, final Windows check pending)
-- [ ] Phase 2: libmpv playback (queue/state groundwork only)
+- [x] Phase 1: UI foundation
+- [ ] Phase 2: libmpv playback (audio basics in progress, video pending)
 - [ ] Phase 3: library and SQLite
 - [ ] Phase 4: Now Playing, mini player, artwork, shortcuts
 - [ ] Phase 5: Audio Lab and visualizer

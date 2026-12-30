@@ -3,10 +3,10 @@ Your Media. Your Experience. No Limits.
 
 Offline-first audio & video player for Windows 10/11 64-bit (Tauri 2, Rust, Svelte, TypeScript).
 
-## Status (v0.2.3)
-Phase 1: UI foundation. **Playback, library and database are not implemented yet.**
+## Status (v0.6.0)
+Phase 2: audio playback with libmpv (in progress). Video output, library and database are not implemented yet.
 
-Available: navigation, themes and appearance settings, About, Support, Updates (change log), system tray, single instance.
+Available: open and drag-and-drop files, play/pause, seek, volume, queue, shuffle, repeat, keyboard shortcuts, themes, tray, single instance.
 
 ## Docs
 - [Build](docs/BUILD.md)

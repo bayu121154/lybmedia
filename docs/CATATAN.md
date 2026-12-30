@@ -1,19 +1,24 @@
 # Catatan LYBMEDIA
 
 ## Sudah dites di Windows
-- [x] Ikon desktop LYB
-- [x] Tombol X menutup aplikasi
-- [x] Tema tersimpan
+- [x] Ikon desktop, tombol X, tema tersimpan, satu jendela
+- [x] Putar musik, Play/Pause (v0.3.x)
 
-## Belum dites
-- [x] v0.2.3: satu jendela, gir di header hilang
-- [ ] Menu tray (Buka, Keluar)
-- [ ] Link sosial membuka browser
-- [ ] QR Saweria bisa di-scan
+## Belum dites (v0.6.0)
+- [ ] Seek dan volume
+- [ ] Pilih banyak lagu, Next/Previous, lanjut otomatis
+- [ ] Shuffle dan Repeat
+- [ ] Drag and drop
+- [ ] Shortcut keyboard
+- [ ] Berbagai format audio dan video (suara)
+- [ ] Menu tray, link sosial, QR Saweria
 
 ## Belum selesai
-- [x] Lisensi: GPL-3.0-or-later
-- [ ] Sertakan LICENSE di installer dan sediakan kode sumber saat dibagikan
-- [ ] Phase 2: pilih MP3, Play/Pause (siapkan file MP3 dan MP4)
+- [ ] Tampilan video
+- [ ] Daftar antrean (lihat, hapus, urutkan) dan simpan antrean
+- [ ] Ikon file per format dan Open With
+- [ ] Tombol media di keyboard
+- [ ] Library dan database (Phase 3)
 - [ ] Update otomatis (menunggu rilis publik)
+- [ ] Sertakan LICENSE di installer dan sediakan kode sumber saat dibagikan
 - [ ] Teks lisensi lengkap (Phase 7)

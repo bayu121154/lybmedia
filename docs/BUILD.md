@@ -12,4 +12,4 @@ The browser preview is not the Windows app.
 GitHub: Actions > Build Windows > Run workflow. Download the artifact `lybmedia-installer`.
 The installer is unsigned, so SmartScreen may warn (More info > Run anyway).
 
-libmpv: not integrated yet.
+libmpv: loaded at runtime. The Windows workflow downloads libmpv-2.dll and bundles it in the installer.
