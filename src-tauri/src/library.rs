@@ -77,6 +77,17 @@ impl Library {
             )
             .map_err(err)?;
         }
+        if version < 2 {
+            db.execute_batch(
+                "BEGIN;
+                 CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+                 CREATE TABLE playlist_items (playlist INTEGER NOT NULL, position INTEGER NOT NULL, path TEXT NOT NULL,
+                   PRIMARY KEY (playlist, position));
+                 PRAGMA user_version = 2;
+                 COMMIT;",
+            )
+            .map_err(err)?;
+        }
         Ok(Self(Mutex::new(db)))
     }
 
@@ -103,7 +114,7 @@ impl Library {
             tx.execute(
                 "INSERT INTO media_items (path, folder, title, artist, album, duration, is_video)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-                 ON CONFLICT(path) DO UPDATE SET title = ?3, artist = ?4, album = ?5, duration = ?6",
+                 ON CONFLICT(path) DO UPDATE SET title = ?3, artist = ?4, album = ?5, duration = CASE WHEN ?6 > 0 THEN ?6 ELSE duration END",
                 params![f.path, folder, f.title, f.artist, f.album, f.duration, f.is_video],
             )
             .map_err(err)?;
@@ -216,6 +227,154 @@ mod tests {
         assert_eq!(items.len(), 1);
         assert!(items[0].favorite);
         assert_eq!(items[0].play_count, 1);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[derive(serde::Serialize)]
+pub struct Playlist {
+    id: i64,
+    name: String,
+    paths: Vec<String>,
+}
+impl Library {
+    pub fn set_duration(&self, path: &str, duration: f64) -> Result<(), String> {
+        self.0.lock().map_err(err)?
+            .execute("UPDATE media_items SET duration = ?2 WHERE path = ?1 AND duration <= 0", params![path, duration])
+            .map(|_| ())
+            .map_err(err)
+    }
+    fn list_playlists(&self) -> Result<Vec<Playlist>, String> {
+        let db = self.0.lock().map_err(err)?;
+        let mut q = db.prepare("SELECT id, name FROM playlists ORDER BY name COLLATE NOCASE").map_err(err)?;
+        let heads: Vec<(i64, String)> = q
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map_err(err)?
+            .collect::<Result<_, _>>()
+            .map_err(err)?;
+        let mut q = db.prepare("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position").map_err(err)?;
+        heads
+            .into_iter()
+            .map(|(id, name)| {
+                let paths = q.query_map([id], |r| r.get(0)).map_err(err)?.collect::<Result<_, _>>().map_err(err)?;
+                Ok(Playlist { id, name, paths })
+            })
+            .collect()
+    }
+    fn create_playlist(&self, name: &str) -> Result<(), String> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err("Nama playlist kosong".into());
+        }
+        self.exec("INSERT INTO playlists (name) VALUES (?1)", name)
+    }
+    fn delete_playlist(&self, id: i64) -> Result<(), String> {
+        self.set_playlist(id, &[])?;
+        self.0.lock().map_err(err)?.execute("DELETE FROM playlists WHERE id = ?1", [id]).map(|_| ()).map_err(err)
+    }
+    fn set_playlist(&self, id: i64, paths: &[String]) -> Result<(), String> {
+        let mut db = self.0.lock().map_err(err)?;
+        let tx = db.transaction().map_err(err)?;
+        tx.execute("DELETE FROM playlist_items WHERE playlist = ?1", [id]).map_err(err)?;
+        for (position, path) in paths.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO playlist_items (playlist, position, path) VALUES (?1, ?2, ?3)",
+                params![id, position as i64, path],
+            )
+            .map_err(err)?;
+        }
+        tx.commit().map_err(err)
+    }
+}
+#[tauri::command]
+pub fn playlists(library: State<'_, Library>) -> Result<Vec<Playlist>, String> {
+    library.list_playlists()
+}
+#[tauri::command]
+pub fn playlist_create(library: State<'_, Library>, name: String) -> Result<(), String> {
+    library.create_playlist(&name)
+}
+#[tauri::command]
+pub fn playlist_delete(library: State<'_, Library>, id: i64) -> Result<(), String> {
+    library.delete_playlist(id)
+}
+#[tauri::command]
+pub fn playlist_set(library: State<'_, Library>, id: i64, paths: Vec<String>) -> Result<(), String> {
+    library.set_playlist(id, &paths)
+}
+/// Rescans a library folder once its files have been quiet for 3 seconds.
+pub fn watch(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        if let Err(e) = watch_loop(&app) {
+            log::warn!("pemantau folder berhenti: {e}");
+        }
+    });
+}
+fn watch_loop(app: &tauri::AppHandle) -> Result<(), String> {
+    use notify::{RecursiveMode, Watcher};
+    use std::{collections::HashSet, path::PathBuf, sync::mpsc, time::Duration};
+    use tauri::{Emitter, Manager};
+    let (tx, rx) = mpsc::channel::<Vec<PathBuf>>();
+    let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+        if let Ok(event) = event {
+            if !event.kind.is_access() {
+                let _ = tx.send(event.paths);
+            }
+        }
+    })
+    .map_err(err)?;
+    let mut watched: HashSet<String> = HashSet::new();
+    let mut changed: HashSet<PathBuf> = HashSet::new();
+    loop {
+        match rx.recv_timeout(Duration::from_secs(3)) {
+            Ok(paths) => {
+                changed.extend(paths);
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(e) => return Err(err(e)),
+        }
+        let library = app.state::<Library>();
+        let folders = library.folders()?;
+        watched.retain(|f| {
+            let keep = folders.contains(f);
+            if !keep {
+                let _ = watcher.unwatch(Path::new(f));
+            }
+            keep
+        });
+        for f in &folders {
+            if !watched.contains(f) && watcher.watch(Path::new(f), RecursiveMode::Recursive).is_ok() {
+                watched.insert(f.clone());
+            }
+        }
+        let mut updated = false;
+        for f in folders.iter().filter(|f| changed.iter().any(|p| p.starts_with(f))) {
+            match library.scan(f) {
+                Ok(()) => updated = true,
+                Err(e) => log::warn!("scan otomatis gagal: {e}"),
+            }
+        }
+        changed.clear();
+        if updated {
+            let _ = app.emit("library-changed", ());
+        }
+    }
+}
+#[cfg(test)]
+mod playlist_tests {
+    use super::*;
+    #[test]
+    fn create_reorder_delete() {
+        let root = std::env::temp_dir().join(format!("lyb-playlist-{}", std::process::id()));
+        let lib = Library::open(&root).unwrap();
+        lib.create_playlist("Santai").unwrap();
+        let id = lib.list_playlists().unwrap()[0].id;
+        lib.set_playlist(id, &["a".into(), "b".into()]).unwrap();
+        lib.set_playlist(id, &["b".into(), "a".into()]).unwrap();
+        assert_eq!(lib.list_playlists().unwrap()[0].paths, ["b", "a"]);
+        lib.delete_playlist(id).unwrap();
+        assert!(lib.list_playlists().unwrap().is_empty());
         std::fs::remove_dir_all(root).unwrap();
     }
 }

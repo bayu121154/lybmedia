@@ -121,6 +121,7 @@ pub fn player_status(player: State<'_, Player>, library: State<'_, crate::librar
     }
     if let Some(path) = played {
         library.record_play(&path)?;
+        library.set_duration(&path, status.duration)?;
     }
     Ok(status)
 }

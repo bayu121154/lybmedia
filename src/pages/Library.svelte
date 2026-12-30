@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
+  import { listen } from '@tauri-apps/api/event'
   import { Heart } from '@lucide/svelte'
   import Cover from '../components/common/Cover.svelte'
 
@@ -10,12 +11,14 @@
     last_played: number | null; added: number
   }
   type Group = { name: string; sub: string; items: Item[] }
+  type Playlist = { id: number; name: string; paths: string[] }
   const LIMIT = 500
 
   let { page }: { page: string } = $props()
   const desktop = isTauri()
   let items = $state<Item[]>([])
   let folders = $state<string[]>([])
+  let playlists = $state<Playlist[]>([])
   let query = $state('')
   let open = $state<string | null>(null)
   let confirm = $state('')
@@ -27,6 +30,7 @@
   async function load() {
     items = await invoke<Item[]>('library_items')
     folders = await invoke<string[]>('library_folders')
+    playlists = await invoke<Playlist[]>('playlists')
   }
   async function run(command: string, args?: Record<string, unknown>) {
     try {
@@ -43,6 +47,11 @@
   async function play(list: Item[], start: number) {
     await run('player_play_list', { paths: list.map((i) => i.path), start })
     if (!error) await run('player_volume', { volume: Number(localStorage.getItem('lybmedia.volume') ?? 80) })
+  }
+  function addTo(select: HTMLSelectElement, path: string) {
+    const list = playlists.find((p) => p.id === Number(select.value))
+    select.value = ''
+    if (list) run('playlist_set', { id: list.id, paths: [...list.paths, path] })
   }
   function removeFolder(path: string) {
     if (confirm !== path) {
@@ -87,7 +96,11 @@
   ])
 
   onMount(() => {
-    if (desktop) load().catch((e) => (error = String(e)))
+    if (!desktop) return
+    const reload = () => load().catch((e) => (error = String(e)))
+    reload()
+    const unlisten = listen('library-changed', reload)
+    return () => { unlisten.then((stop) => stop()) }
   })
 </script>
 
@@ -100,6 +113,10 @@
           <small>{item.artist ?? ''}{item.album ? ` · ${item.album}` : ''}</small>
         </button>
         <small>{time(item.duration)}</small>
+        <select aria-label="Tambah ke playlist" title="Tambah ke playlist" onchange={(e) => addTo(e.currentTarget, item.path)}>
+          <option value="">+</option>
+          {#each playlists as p}<option value={p.id}>{p.name}</option>{:else}<option disabled>Buat dulu di Playlists</option>{/each}
+        </select>
         <button class:on={item.favorite} aria-label="Favorit" onclick={() => run('library_favorite', { path: item.path })}>
           <Heart size={14} fill={item.favorite ? 'currentColor' : 'none'} />
         </button>
@@ -175,6 +192,7 @@
   .name span, .name small, .card span, .card small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
   small, .sub { color: var(--text-secondary); }
   .on { color: var(--accent-primary); }
+  select { width: 44px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
   .card { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: left; }
   .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }

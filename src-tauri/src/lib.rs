@@ -39,6 +39,10 @@ pub fn run() {
             library::library_remove_folder,
             library::library_favorite,
             library::library_cover,
+            library::playlists,
+            library::playlist_create,
+            library::playlist_delete,
+            library::playlist_set,
             commands::player_track,
             commands::player_queue,
             commands::player_jump,
@@ -58,6 +62,7 @@ pub fn run() {
                 let dir = app.path().app_data_dir()?;
                 app.manage(library::Library::open(&dir)?);
                 app.state::<commands::Player>().open(&dir);
+                library::watch(app.handle().clone());
             }
             tray::setup(app)?;
             Ok(())
