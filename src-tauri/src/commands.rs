@@ -36,7 +36,9 @@ pub async fn player_open(app: tauri::AppHandle, player: State<'_, Player>) -> Re
     let picked = app
         .dialog()
         .file()
-        .add_filter("Audio", &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff"])
+        .add_filter("Semua media", &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif", "mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"])
+        .add_filter("Audio", &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif"])
+        .add_filter("Video (suara saja)", &["mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"])
         .blocking_pick_file();
     let Some(file) = picked else { return Ok(()) };
     let file = file.into_path().map_err(|e| e.to_string())?;

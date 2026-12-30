@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.3.1', title: 'Format lengkap', notes: 'Semua format audio bisa dipilih. Video masih suara saja.' },
   { version: '0.3.0', title: 'Pemutaran audio (awal)', notes: 'Buka file audio lalu Play atau Pause.' },
   { version: '0.2.3', title: 'Satu jendela', notes: 'Membuka aplikasi lagi tidak membuat jendela kedua.' },
   { version: '0.2.2', title: 'Tombol X', notes: 'Tombol X selalu menutup aplikasi.' },
