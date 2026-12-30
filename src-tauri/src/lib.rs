@@ -1,5 +1,6 @@
 mod commands;
 mod engine;
+mod library;
 mod metadata;
 mod tray;
 
@@ -28,6 +29,14 @@ pub fn run() {
             commands::player_seek,
             commands::player_volume,
             commands::player_status,
+            commands::player_play_list,
+            library::library_add_folder,
+            library::library_rescan,
+            library::library_items,
+            library::library_folders,
+            library::library_remove_folder,
+            library::library_favorite,
+            library::library_cover,
             commands::player_track,
             commands::player_queue,
             commands::player_jump,
@@ -41,6 +50,11 @@ pub fn run() {
                         .level(log::LevelFilter::Info)
                         .build(),
                 )?;
+            }
+            {
+                use tauri::Manager;
+                let dir = app.path().app_data_dir()?;
+                app.manage(library::Library::open(&dir)?);
             }
             tray::setup(app)?;
             Ok(())

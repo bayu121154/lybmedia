@@ -23,6 +23,7 @@ pub struct Controller {
     queue: Queue,
     loaded: bool,
     eof_handled: bool,
+    counted: bool,
 }
 
 impl Controller {
@@ -41,7 +42,7 @@ impl Controller {
         ] {
             mpv.command(&["keybind", key, action])?;
         }
-        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false })
+        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false })
     }
 
     fn load_current(&mut self) -> Result<(), String> {
@@ -53,6 +54,7 @@ impl Controller {
         self.mpv.command(&["loadfile", &path])?;
         self.loaded = true;
         self.eof_handled = false;
+        self.counted = false;
         Ok(())
     }
 
@@ -237,5 +239,22 @@ impl Controller {
         }
         self.load_current()?;
         if paused { self.mpv.set("pause", "yes") } else { Ok(()) }
+    }
+}
+
+impl Controller {
+    pub fn play_list(&mut self, paths: Vec<String>, start: usize) -> Result<(), String> {
+        self.queue.replace_at(paths, start);
+        self.load_current()
+    }
+
+    /// The current path, once per playback, after 30 seconds or half the track.
+    pub fn take_play(&mut self) -> Option<String> {
+        let duration = self.number("duration");
+        if !self.loaded || self.counted || duration <= 0.0 || self.number("time-pos") < (duration / 2.0).min(30.0) {
+            return None;
+        }
+        self.counted = true;
+        self.queue.current().map(str::to_string)
     }
 }

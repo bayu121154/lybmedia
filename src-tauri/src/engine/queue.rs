@@ -244,3 +244,10 @@ mod remove_tests {
         assert_eq!(q.list().len(), 1);
     }
 }
+
+impl Queue {
+    pub fn replace_at(&mut self, paths: Vec<String>, start: usize) {
+        self.items = paths;
+        self.rebuild_order(Some(start));
+    }
+}

@@ -7,17 +7,19 @@
   import Support from './pages/Support.svelte'
   import About from './pages/About.svelte'
   import Updates from './pages/Updates.svelte'
+  import Library from './pages/Library.svelte'
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
+  const libraryPages = ['Home', 'Search', 'All Music', 'Albums', 'Artists', 'Videos', 'Folders', 'Favorites', 'Recently Played', 'Most Played']
 </script>
 
 <div class="shell">
   <Sidebar active={page} onselect={(next) => (page = next)} />
   <main>
     <Header title={page} onselect={(next) => (page = next)} />
-    {#if page === 'Home'}
-      <StateView title="Your library is empty" message="Adding music and video folders is not implemented yet." />
+    {#if libraryPages.includes(page)}
+      {#key page}<Library {page} />{/key}
     {:else if page === 'Now Playing'}
       <NowPlaying />
     {:else if page === 'Settings'}

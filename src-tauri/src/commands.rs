@@ -93,8 +93,18 @@ pub fn player_volume(player: State<'_, Player>, volume: f64) -> Result<(), Strin
 }
 
 #[tauri::command]
-pub fn player_status(player: State<'_, Player>) -> Result<Status, String> {
-    Ok(with_player(&player, false, Controller::poll_status)?.unwrap_or_default())
+pub fn player_status(player: State<'_, Player>, library: State<'_, crate::library::Library>) -> Result<Status, String> {
+    let Some((status, played)) = with_player(&player, false, |c| {
+        let status = c.poll_status()?;
+        Ok((status, c.take_play()))
+    })?
+    else {
+        return Ok(Status::default());
+    };
+    if let Some(path) = played {
+        library.record_play(&path)?;
+    }
+    Ok(status)
 }
 
 #[cfg(test)]
@@ -108,7 +118,7 @@ mod tests {
     }
 }
 
-fn is_media(path: &str) -> bool {
+pub(crate) fn is_media(path: &str) -> bool {
     const EXT: &[&str] = &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif", "mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"];
     let path = std::path::Path::new(path);
     path.is_file()
@@ -146,4 +156,10 @@ pub fn player_remove(player: State<'_, Player>, index: usize) -> Result<(), Stri
 pub async fn player_track(player: State<'_, Player>) -> Result<crate::metadata::Track, String> {
     let list = with_player(&player, false, |c| Ok(c.queue_list()))?.unwrap_or_default();
     Ok(list.iter().find(|i| i.current).map(|i| crate::metadata::read(&i.path)).unwrap_or_default())
+}
+
+#[tauri::command]
+pub fn player_play_list(player: State<'_, Player>, paths: Vec<String>, start: usize) -> Result<(), String> {
+    with_player(&player, true, |c| c.play_list(paths, start))?;
+    Ok(())
 }
