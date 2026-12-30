@@ -1,4 +1,3 @@
-import { invoke, isTauri } from '@tauri-apps/api/core'
 
 export const accents = [
   { label: 'Ikuti tema', value: '' },
@@ -13,11 +12,10 @@ export interface Prefs {
   accent: string
   glass: 'off' | 'soft' | 'strong'
   motion: 'on' | 'off'
-  closeToTray: boolean
 }
 
 const KEY = 'lybmedia.prefs'
-const defaults: Prefs = { accent: '', glass: 'soft', motion: 'on', closeToTray: false }
+const defaults: Prefs = { accent: '', glass: 'soft', motion: 'on' }
 let current: Prefs = { ...defaults }
 
 function apply() {
@@ -26,9 +24,6 @@ function apply() {
   else root.style.removeProperty('--accent-primary')
   root.dataset.glass = current.glass
   root.dataset.motion = current.motion
-  if (isTauri()) {
-    invoke('set_close_to_tray', { enabled: current.closeToTray }).catch((e) => console.warn(e))
-  }
 }
 
 export function getPrefs(): Prefs {

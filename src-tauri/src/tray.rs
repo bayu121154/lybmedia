@@ -1,17 +1,8 @@
-use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    App, AppHandle, Manager, State, Window, WindowEvent,
+    App, AppHandle, Manager,
 };
-
-#[derive(Default)]
-pub struct CloseToTray(AtomicBool);
-
-#[tauri::command]
-pub fn set_close_to_tray(enabled: bool, state: State<CloseToTray>) {
-    state.0.store(enabled, Ordering::Relaxed);
-}
 
 fn show(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -51,11 +42,3 @@ pub fn setup(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn on_window_event(window: &Window, event: &WindowEvent) {
-    if let WindowEvent::CloseRequested { api, .. } = event {
-        let hide = window.state::<CloseToTray>().0.load(Ordering::Relaxed);
-        if hide && window.hide().is_ok() {
-            api.prevent_close();
-        }
-    }
-}

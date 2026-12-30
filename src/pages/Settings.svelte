@@ -28,15 +28,7 @@
   {/each}
 </div>
 
-{#if tab === 'General'}
-  <section>
-    <h2>Saat tombol X diklik</h2>
-    <div class="row">
-      <button class:active={!prefs.closeToTray} onclick={() => update({ closeToTray: false })}>Keluar aplikasi</button>
-      <button class:active={prefs.closeToTray} onclick={() => update({ closeToTray: true })}>Sembunyi ke tray</button>
-    </div>
-  </section>
-{:else if tab === 'Appearance'}
+{#if tab === 'Appearance'}
   <section>
     <h2>Tema</h2>
     <div class="themes">
