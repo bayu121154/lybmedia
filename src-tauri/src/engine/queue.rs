@@ -1,7 +1,7 @@
 use serde::Serialize;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub enum Repeat {
     #[default]
     Off,
@@ -249,5 +249,12 @@ impl Queue {
     pub fn replace_at(&mut self, paths: Vec<String>, start: usize) {
         self.items = paths;
         self.rebuild_order(Some(start));
+    }
+}
+
+impl Queue {
+    /// Items in original order, plus the index of the current one.
+    pub fn snapshot(&self) -> (Vec<String>, usize) {
+        (self.items.clone(), self.order.get(self.cursor).copied().unwrap_or(0))
     }
 }

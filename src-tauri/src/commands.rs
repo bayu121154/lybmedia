@@ -16,7 +16,14 @@ pub fn app_info() -> AppInfo {
 }
 
 #[derive(Default)]
-pub struct Player(Mutex<Option<Controller>>);
+pub struct Player(Mutex<Option<Controller>>, Mutex<crate::engine::session::Store>);
+impl Player {
+    pub fn open(&self, dir: &std::path::Path) {
+        if let Ok(mut store) = self.1.lock() {
+            store.open(dir);
+        }
+    }
+}
 
 fn pick_media(app: &tauri::AppHandle) -> Result<Vec<String>, String> {
     let audio = &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif"];
@@ -37,8 +44,16 @@ fn pick_media(app: &tauri::AppHandle) -> Result<Vec<String>, String> {
 
 fn with_player<T>(player: &State<'_, Player>, create: bool, f: impl FnOnce(&mut Controller) -> Result<T, String>) -> Result<Option<T>, String> {
     let mut slot = player.0.lock().map_err(|e| e.to_string())?;
-    if slot.is_none() && create {
-        *slot = Some(Controller::new(&[])?);
+    if slot.is_none() {
+        let mut store = player.1.lock().map_err(|e| e.to_string())?;
+        if create || !store.saved.items.is_empty() {
+            let mut controller = Controller::new(&[])?;
+            if let Err(e) = controller.restore(store.saved.clone()) {
+                log::warn!("gagal memulihkan sesi: {e}");
+            }
+            store.touch();
+            *slot = Some(controller);
+        }
     }
     slot.as_mut().map(f).transpose()
 }
@@ -94,13 +109,16 @@ pub fn player_volume(player: State<'_, Player>, volume: f64) -> Result<(), Strin
 
 #[tauri::command]
 pub fn player_status(player: State<'_, Player>, library: State<'_, crate::library::Library>) -> Result<Status, String> {
-    let Some((status, played)) = with_player(&player, false, |c| {
+    let Some((status, played, session)) = with_player(&player, false, |c| {
         let status = c.poll_status()?;
-        Ok((status, c.take_play()))
+        Ok((status, c.take_play(), c.session()))
     })?
     else {
         return Ok(Status::default());
     };
+    if let Err(e) = player.1.lock().map_err(|e| e.to_string())?.save(session) {
+        log::warn!("gagal menyimpan sesi: {e}");
+    }
     if let Some(path) = played {
         library.record_play(&path)?;
     }
@@ -161,5 +179,16 @@ pub async fn player_track(player: State<'_, Player>) -> Result<crate::metadata::
 #[tauri::command]
 pub fn player_play_list(player: State<'_, Player>, paths: Vec<String>, start: usize) -> Result<(), String> {
     with_player(&player, true, |c| c.play_list(paths, start))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_speed(player: State<'_, Player>, speed: f64) -> Result<(), String> {
+    with_player(&player, false, |c| c.speed(speed))?;
+    Ok(())
+}
+#[tauri::command]
+pub fn player_mute(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, Controller::toggle_mute)?;
     Ok(())
 }

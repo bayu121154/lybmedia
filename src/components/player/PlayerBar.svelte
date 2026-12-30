@@ -2,17 +2,18 @@
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import { getCurrentWebview } from '@tauri-apps/api/webview'
-  import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2 } from '@lucide/svelte'
+  import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2, VolumeX } from '@lucide/svelte'
 
   type Status = {
     state: string; title: string | null; position: number; duration: number
     queue_pos: number; queue_len: number; has_prev: boolean; has_next: boolean
     shuffle: boolean; repeat: 'Off' | 'One' | 'All'
+    speed: number; muted: boolean
   }
   const desktop = isTauri()
   let status = $state<Status>({
     state: 'Idle', title: null, position: 0, duration: 0,
-    queue_pos: 0, queue_len: 0, has_prev: false, has_next: false, shuffle: false, repeat: 'Off',
+    queue_pos: 0, queue_len: 0, has_prev: false, has_next: false, shuffle: false, repeat: 'Off', speed: 1, muted: false,
   })
   let error = $state('')
   let drag = $state<number | null>(null)
@@ -20,8 +21,13 @@
 
   const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+  let volumeSent = false
   async function refresh() {
     status = await invoke<Status>('player_status')
+    if (!volumeSent && status.state !== 'Idle') {
+      volumeSent = true
+      await invoke('player_volume', { volume })
+    }
   }
   async function run(command: string, args?: Record<string, unknown>) {
     try {
@@ -68,6 +74,7 @@
     const slider = target.matches('input[type=range]')
     let action: (() => void) | undefined
     if (e.code === 'Space' && !e.ctrlKey) action = () => { if (!e.repeat) run('player_toggle') }
+    else if (!e.ctrlKey && e.code === 'KeyM') action = () => { if (!e.repeat) run('player_mute') }
     else if (e.ctrlKey && e.code === 'KeyO') action = () => pick('player_open')
     else if (e.ctrlKey && e.code === 'ArrowRight') action = () => run('player_next')
     else if (e.ctrlKey && e.code === 'ArrowLeft') action = () => run('player_prev')
@@ -116,7 +123,13 @@
     {:else if error || status.state === 'Error'}
       <span class="error" title={error}>{error || 'Gagal memutar file'}</span>
     {/if}
-    <Volume2 size={16} />
+    <select aria-label="Kecepatan" title="Kecepatan" disabled={status.queue_len === 0} value={status.speed || 1}
+      onchange={(e) => run('player_speed', { speed: Number(e.currentTarget.value) })}>
+      {#each [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as s}<option value={s}>{s}x</option>{/each}
+    </select>
+    <button disabled={status.queue_len === 0} aria-label="Mute" title="Mute (M)" onclick={() => run('player_mute')}>
+      {#if status.muted}<VolumeX size={16} />{:else}<Volume2 size={16} />{/if}
+    </button>
     <input class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
       oninput={(e) => setVolume(Number(e.currentTarget.value))} />
     <button disabled={!desktop} aria-label="Tambah ke antrean" title="Tambah ke antrean" onclick={() => pick('player_add')}><ListPlus size={18} /></button>
@@ -140,5 +153,6 @@
   .seek input { flex: 1; min-width: 0; }
   .right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; color: var(--text-secondary); }
   .volume { width: 80px; }
+  select { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; padding: 2px 4px; }
   input { accent-color: var(--accent-primary); }
 </style>

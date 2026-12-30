@@ -16,6 +16,8 @@ pub struct Status {
     pub has_next: bool,
     pub shuffle: bool,
     pub repeat: Repeat,
+    pub speed: f64,
+    pub muted: bool,
 }
 
 pub struct Controller {
@@ -24,6 +26,8 @@ pub struct Controller {
     loaded: bool,
     eof_handled: bool,
     counted: bool,
+    resume: Vec<(String, f64)>,
+    hidden: bool,
 }
 
 impl Controller {
@@ -42,7 +46,7 @@ impl Controller {
         ] {
             mpv.command(&["keybind", key, action])?;
         }
-        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false })
+        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false, resume: Vec::new(), hidden: false })
     }
 
     fn load_current(&mut self) -> Result<(), String> {
@@ -50,6 +54,9 @@ impl Controller {
             return Ok(());
         };
         self.mpv.set("vid", "auto")?;
+        let start = self.resume.iter().find(|(p, _)| p == &path).map_or_else(|| "none".to_string(), |(_, s)| s.to_string());
+        self.mpv.set("start", &start)?;
+        self.hidden = false;
         self.mpv.set("pause", "no")?;
         self.mpv.command(&["loadfile", &path])?;
         self.loaded = true;
@@ -102,6 +109,10 @@ impl Controller {
         if !self.loaded {
             return Ok(());
         }
+        if self.hidden {
+            self.mpv.set("vid", "auto")?;
+            self.hidden = false;
+        }
         if self.is("eof-reached") {
             self.mpv.command(&["seek", "0", "absolute"])?;
             self.eof_handled = false;
@@ -124,6 +135,7 @@ impl Controller {
     }
 
     pub fn poll_status(&mut self) -> Result<Status, String> {
+        self.remember();
         if self.loaded {
             let eof = self.is("eof-reached");
             if !eof {
@@ -146,6 +158,8 @@ impl Controller {
             has_next: self.queue.has_next(),
             shuffle: self.queue.shuffle,
             repeat: self.queue.repeat,
+            speed: self.number("speed"),
+            muted: self.is("mute"),
             ..Status::default()
         };
         if !self.loaded {
@@ -256,5 +270,88 @@ impl Controller {
         }
         self.counted = true;
         self.queue.current().map(str::to_string)
+    }
+}
+
+impl Controller {
+    pub fn speed(&mut self, speed: f64) -> Result<(), String> {
+        self.mpv.set("speed", &speed.clamp(0.5, 2.0).to_string())
+    }
+    pub fn toggle_mute(&mut self) -> Result<(), String> {
+        self.mpv.command(&["cycle", "mute"])
+    }
+    /// Keeps a resume point for videos and for audio of 10 minutes or more.
+    fn remember(&mut self) {
+        if !self.loaded {
+            return;
+        }
+        let Some(path) = self.queue.current().map(str::to_string) else {
+            return;
+        };
+        if self.mpv.get("path").as_deref() != Some(path.as_str()) {
+            return;
+        }
+        let Some(position) = self.mpv.get("time-pos").and_then(|v| v.parse::<f64>().ok()) else {
+            return;
+        };
+        let duration = self.number("duration");
+        if duration <= 0.0 {
+            return;
+        }
+        let video = std::path::Path::new(&path).extension().and_then(|e| e.to_str()).is_some_and(|e| {
+            ["mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"].contains(&e.to_ascii_lowercase().as_str())
+        });
+        self.resume.retain(|(p, _)| p != &path);
+        if (video || duration >= 600.0) && position > 10.0 && position < duration - 15.0 {
+            self.resume.push((path, position));
+            if self.resume.len() > 200 {
+                self.resume.remove(0);
+            }
+        }
+    }
+    pub fn session(&self) -> super::session::Session {
+        let (items, current) = self.queue.snapshot();
+        let position = if self.loaded && !self.is("eof-reached") { self.number("time-pos") } else { 0.0 };
+        super::session::Session {
+            items,
+            current,
+            position,
+            shuffle: self.queue.shuffle,
+            repeat: self.queue.repeat,
+            speed: self.number("speed"),
+            muted: self.is("mute"),
+            resume: self.resume.clone(),
+        }
+    }
+    /// Restores the last queue, paused and without opening the video window.
+    pub fn restore(&mut self, s: super::session::Session) -> Result<(), String> {
+        self.resume = s.resume;
+        if s.speed > 0.0 {
+            self.speed(s.speed)?;
+        }
+        self.mpv.set("mute", if s.muted { "yes" } else { "no" })?;
+        self.queue.shuffle = s.shuffle;
+        self.queue.repeat = s.repeat;
+        let current = s.items.get(s.current).cloned();
+        let items: Vec<String> = s.items.into_iter().filter(|p| std::path::Path::new(p).is_file()).collect();
+        if items.is_empty() {
+            return Ok(());
+        }
+        let found = current.and_then(|c| items.iter().position(|p| p == &c));
+        let position = if found.is_some() { s.position } else { 0.0 };
+        self.queue.replace_at(items, found.unwrap_or(0));
+        let Some(path) = self.queue.current().map(str::to_string) else {
+            return Ok(());
+        };
+        self.mpv.set("vid", "no")?;
+        self.mpv.set("pause", "yes")?;
+        let start = if position > 0.0 { position.to_string() } else { "none".to_string() };
+        self.mpv.set("start", &start)?;
+        self.mpv.command(&["loadfile", &path])?;
+        self.loaded = true;
+        self.hidden = true;
+        self.eof_handled = false;
+        self.counted = position > 0.0;
+        Ok(())
     }
 }

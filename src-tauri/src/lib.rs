@@ -28,6 +28,8 @@ pub fn run() {
             commands::player_cycle_repeat,
             commands::player_seek,
             commands::player_volume,
+            commands::player_speed,
+            commands::player_mute,
             commands::player_status,
             commands::player_play_list,
             library::library_add_folder,
@@ -55,6 +57,7 @@ pub fn run() {
                 use tauri::Manager;
                 let dir = app.path().app_data_dir()?;
                 app.manage(library::Library::open(&dir)?);
+                app.state::<commands::Player>().open(&dir);
             }
             tray::setup(app)?;
             Ok(())

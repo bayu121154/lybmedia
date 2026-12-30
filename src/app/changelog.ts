@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.12.0', title: 'Lanjutkan pemutaran', notes: 'Resume video dan audio panjang, antrean tersimpan, kecepatan 0,5x-2x, dan mute (M).' },
   { version: '0.11.0', title: 'Library', notes: 'Tambah folder, All Music, Albums, Artists, Videos, Search, Favorites, dan riwayat.' },
   { version: '0.10.0', title: 'Kontrol video', notes: 'Layar penuh dan shortcut di jendela video.' },
   { version: '0.9.0', title: 'Video (awal)', notes: 'Video tampil di jendela terpisah.' },
