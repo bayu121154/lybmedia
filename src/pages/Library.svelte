@@ -20,6 +20,14 @@
   let folders = $state<string[]>([])
   let playlists = $state<Playlist[]>([])
   let query = $state('')
+  let sort = $state('title')
+  const sorted = (list: Item[]) =>
+    sort === 'title' ? list : [...list].sort((a, b) =>
+      sort === 'artist' ? (a.artist ?? '').localeCompare(b.artist ?? '')
+      : sort === 'duration' ? b.duration - a.duration
+      : b.added - a.added)
+  const hour = new Date().getHours()
+  const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 19 ? 'Selamat sore' : 'Selamat malam'
   let open = $state<string | null>(null)
   let confirm = $state('')
   let busy = $state(false)
@@ -87,8 +95,8 @@
   let selected = $derived(groups.find((g) => `${g.name}\n${g.sub}` === open))
   let rows = $derived.by(() => {
     if (selected) return selected.items
-    if (page === 'All Music') return audio
-    if (page === 'Videos') return items.filter((i) => i.is_video)
+    if (page === 'All Music') return sorted(audio)
+    if (page === 'Videos') return sorted(items.filter((i) => i.is_video))
     if (page === 'Favorites') return items.filter((i) => i.favorite)
     if (page === 'Most Played') return items.filter((i) => i.play_count > 0).sort((a, b) => b.play_count - a.play_count)
     if (page === 'Recently Played') return items.filter((i) => i.last_played).sort((a, b) => b.last_played! - a.last_played!)
@@ -162,6 +170,7 @@
       </ul>
     {/if}
   {:else if page === 'Home'}
+    <h2>{greeting}</h2>
     {#each home as section}
       {#if section.list.length > 0}
         <h3>{section.title}</h3>
@@ -189,6 +198,17 @@
         <strong>{selected.name}</strong>
       </div>
     {/if}
+    {#if page === 'All Music' || page === 'Videos'}
+      <div class="bar">
+        <small>Urutkan</small>
+        <select class="sort" aria-label="Urutkan" bind:value={sort}>
+          <option value="title">Judul</option>
+          <option value="artist">Artis</option>
+          <option value="duration">Durasi</option>
+          <option value="added">Terbaru</option>
+        </select>
+      </div>
+    {/if}
     {#if rows.length === 0}
       <p class="sub">{page === 'Search' && !query ? 'Ketik untuk mencari.' : 'Belum ada isi.'}</p>
     {:else}
@@ -211,6 +231,7 @@
   .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .btn { padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 10px; }
   h3 { font-size: 14px; margin: 0 0 8px; }
+  select.sort { width: auto; padding: 6px; }
   input { width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-surface); color: inherit; }
   .error { color: var(--error); font-size: 12px; }
 </style>

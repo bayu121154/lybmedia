@@ -203,3 +203,18 @@ pub fn player_eq_set(player: State<'_, Player>, gains: Vec<f64>) -> Result<(), S
 pub fn player_eq_get(player: State<'_, Player>) -> Result<Vec<f64>, String> {
     Ok(with_player(&player, true, |c| Ok(c.equalizer_gains()))?.unwrap_or_default())
 }
+
+#[tauri::command]
+pub fn player_audio(player: State<'_, Player>) -> Result<Option<crate::engine::controller::AudioSettings>, String> {
+    with_player(&player, true, |c| Ok(c.audio_settings()))
+}
+#[tauri::command]
+pub fn player_set_device(player: State<'_, Player>, name: String) -> Result<(), String> {
+    with_player(&player, true, |c| c.set_device(&name))?;
+    Ok(())
+}
+#[tauri::command]
+pub fn player_set_replaygain(player: State<'_, Player>, mode: String) -> Result<(), String> {
+    with_player(&player, true, |c| c.set_replaygain(&mode))?;
+    Ok(())
+}

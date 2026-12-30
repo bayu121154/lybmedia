@@ -323,12 +323,18 @@ impl Controller {
             muted: self.is("mute"),
             resume: self.resume.clone(),
             eq: self.eq.clone(),
+            device: self.mpv.get("audio-device").unwrap_or_default(),
+            replaygain: self.mpv.get("replaygain").unwrap_or_default(),
         }
     }
     /// Restores the last queue, paused and without opening the video window.
     pub fn restore(&mut self, s: super::session::Session) -> Result<(), String> {
         self.resume = s.resume;
         let _ = self.equalizer(s.eq);
+        let _ = self.set_replaygain(&s.replaygain);
+        if self.devices().iter().any(|d| d.name == s.device) {
+            let _ = self.mpv.set("audio-device", &s.device);
+        }
         if s.speed > 0.0 {
             self.speed(s.speed)?;
         }
@@ -392,5 +398,54 @@ mod eq_tests {
         assert_eq!(player.session().eq, vec![3.0; 11]);
         player.equalizer(Vec::new()).unwrap();
         assert!(player.equalizer(vec![1.0]).is_err());
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct Device {
+    pub name: String,
+    pub description: String,
+}
+#[derive(serde::Serialize)]
+pub struct AudioSettings {
+    pub devices: Vec<Device>,
+    pub device: String,
+    pub replaygain: String,
+}
+impl Controller {
+    fn devices(&self) -> Vec<Device> {
+        self.mpv.get("audio-device-list").and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default()
+    }
+    pub fn audio_settings(&self) -> AudioSettings {
+        AudioSettings {
+            devices: self.devices(),
+            device: self.mpv.get("audio-device").unwrap_or_default(),
+            replaygain: self.mpv.get("replaygain").unwrap_or_default(),
+        }
+    }
+    pub fn set_device(&mut self, name: &str) -> Result<(), String> {
+        if !self.devices().iter().any(|d| d.name == name) {
+            return Err("Perangkat audio tidak ditemukan".into());
+        }
+        self.mpv.set("audio-device", name)
+    }
+    pub fn set_replaygain(&mut self, mode: &str) -> Result<(), String> {
+        if !["no", "track", "album"].contains(&mode) {
+            return Err("Mode ReplayGain tidak valid".into());
+        }
+        self.mpv.set("replaygain", mode)
+    }
+}
+#[cfg(test)]
+mod audio_tests {
+    use super::*;
+    #[test]
+    fn replaygain_and_devices() {
+        let mut player = Controller::new(&[("ao", "null")]).unwrap();
+        player.set_replaygain("track").unwrap();
+        assert_eq!(player.audio_settings().replaygain, "track");
+        assert!(player.set_replaygain("salah").is_err());
+        assert!(!player.audio_settings().devices.is_empty());
+        assert!(player.set_device("tidak-ada").is_err());
     }
 }

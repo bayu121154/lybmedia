@@ -14,6 +14,8 @@ pub struct Session {
     pub muted: bool,
     pub resume: Vec<(String, f64)>,
     pub eq: Vec<f64>,
+    pub device: String,
+    pub replaygain: String,
 }
 
 #[derive(Default)]
