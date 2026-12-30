@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import { Music, X, Heart } from '@lucide/svelte'
+  import TrackSelect from '../components/player/TrackSelect.svelte'
 
   type Item = { name: string; current: boolean; path: string }
   type Track = { title: string | null; artist: string | null; album: string | null; cover: string | null }
@@ -79,6 +80,7 @@
       </div>
     </div>
   </div>
+  <TrackSelect />
   <h3>Antrean ({items.length})</h3>
   <ul>
     {#each items as item, index}

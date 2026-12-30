@@ -59,6 +59,10 @@ pub fn run() {
             commands::player_jump,
             commands::player_remove,
             commands::player_drop,
+            commands::player_tracks,
+            commands::player_select_track,
+            commands::player_sub_delay,
+            commands::player_add_subtitle,
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {

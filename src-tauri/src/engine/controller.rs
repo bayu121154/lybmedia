@@ -457,3 +457,94 @@ mod audio_tests {
         assert!(player.set_device("tidak-ada").is_err());
     }
 }
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct MediaTrack {
+    pub id: i64,
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub lang: Option<String>,
+    #[serde(default)]
+    pub selected: bool,
+    #[serde(default)]
+    pub albumart: bool,
+}
+
+#[derive(Default, serde::Serialize)]
+pub struct TrackInfo {
+    pub tracks: Vec<MediaTrack>,
+    pub sub_delay: f64,
+}
+
+impl Controller {
+    pub fn tracks(&self) -> TrackInfo {
+        if !self.loaded {
+            return TrackInfo::default();
+        }
+        TrackInfo {
+            tracks: self.mpv.get("track-list").and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default(),
+            sub_delay: self.number("sub-delay"),
+        }
+    }
+
+    /// `None` switches the track off.
+    pub fn select_track(&mut self, kind: &str, id: Option<i64>) -> Result<(), String> {
+        let property = match kind {
+            "audio" => "aid",
+            "sub" => "sid",
+            _ => return Err("Jenis track tidak valid".into()),
+        };
+        self.mpv.set(property, &id.map_or_else(|| "no".to_string(), |i| i.to_string()))
+    }
+
+    pub fn add_subtitle(&mut self, path: &str) -> Result<(), String> {
+        if !self.loaded {
+            return Err("Belum ada media yang diputar".into());
+        }
+        self.mpv.command(&["sub-add", path, "select"])
+    }
+
+    pub fn sub_delay(&mut self, seconds: f64) -> Result<(), String> {
+        self.mpv.set("sub-delay", &seconds.clamp(-60.0, 60.0).to_string())
+    }
+}
+
+#[cfg(test)]
+mod track_tests {
+    use super::*;
+
+    #[test]
+    fn lists_and_selects_tracks() {
+        let dir = std::env::temp_dir();
+        let wav = dir.join("lybmedia-test-tracks.wav");
+        let srt = dir.join("lybmedia-test-tracks.srt");
+        let mut data = b"RIFF".to_vec();
+        data.extend_from_slice(&80036u32.to_le_bytes());
+        data.extend_from_slice(b"WAVEfmt ");
+        for part in [&16u32.to_le_bytes()[..], &1u16.to_le_bytes(), &1u16.to_le_bytes(), &8000u32.to_le_bytes(), &16000u32.to_le_bytes(), &2u16.to_le_bytes(), &16u16.to_le_bytes()] {
+            data.extend_from_slice(part);
+        }
+        data.extend_from_slice(b"data");
+        data.extend_from_slice(&80000u32.to_le_bytes());
+        data.resize(data.len() + 80000, 0);
+        std::fs::write(&wav, data).unwrap();
+        std::fs::write(&srt, "1\n00:00:00,000 --> 00:00:04,000\nHalo\n").unwrap();
+        let mut player = Controller::new(&[("ao", "null")]).unwrap();
+        player.open_many(vec![wav.to_str().unwrap().into()]).unwrap();
+        for _ in 0..100 {
+            if player.status().state == PlaybackState::Playing {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert!(player.tracks().tracks.iter().any(|t| t.kind == "audio" && t.selected));
+        player.add_subtitle(srt.to_str().unwrap()).unwrap();
+        assert!(player.tracks().tracks.iter().any(|t| t.kind == "sub" && t.selected));
+        player.select_track("sub", None).unwrap();
+        assert!(!player.tracks().tracks.iter().any(|t| t.kind == "sub" && t.selected));
+        assert!(player.select_track("salah", None).is_err());
+    }
+}

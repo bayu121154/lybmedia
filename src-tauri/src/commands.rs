@@ -286,3 +286,37 @@ mod lyrics_tests {
         std::fs::remove_file(song).unwrap();
     }
 }
+
+#[tauri::command]
+pub fn player_tracks(player: State<'_, Player>) -> Result<crate::engine::controller::TrackInfo, String> {
+    let mut info = Default::default();
+    with_player(&player, false, |c| {
+        info = c.tracks();
+        Ok(())
+    })?;
+    Ok(info)
+}
+
+#[tauri::command]
+pub fn player_select_track(player: State<'_, Player>, kind: String, id: Option<i64>) -> Result<(), String> {
+    with_player(&player, false, |c| c.select_track(&kind, id))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_sub_delay(player: State<'_, Player>, seconds: f64) -> Result<(), String> {
+    with_player(&player, false, |c| c.sub_delay(seconds))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn player_add_subtitle(app: tauri::AppHandle, player: State<'_, Player>) -> Result<(), String> {
+    use tauri_plugin_dialog::DialogExt;
+    let Some(file) = app.dialog().file().add_filter("Subtitle", &["srt", "ass", "ssa", "vtt"]).blocking_pick_file() else {
+        return Ok(());
+    };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    let path = path.to_string_lossy().into_owned();
+    with_player(&player, false, |c| c.add_subtitle(&path))?;
+    Ok(())
+}
