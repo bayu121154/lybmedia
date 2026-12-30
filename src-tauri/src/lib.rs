@@ -16,12 +16,17 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            commands::app_info,
+                        commands::app_info,
             commands::player_open,
+            commands::player_add,
             commands::player_toggle,
-            commands::player_status,
+            commands::player_next,
+            commands::player_prev,
+            commands::player_toggle_shuffle,
+            commands::player_cycle_repeat,
             commands::player_seek,
             commands::player_volume,
+            commands::player_status,
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {

@@ -1,4 +1,8 @@
+use crate::engine::controller::{Controller, Status};
 use serde::Serialize;
+use std::sync::Mutex;
+use tauri::State;
+use tauri_plugin_dialog::DialogExt;
 
 #[derive(Serialize)]
 pub struct AppInfo {
@@ -11,71 +15,95 @@ pub fn app_info() -> AppInfo {
     AppInfo { name: "LYBMEDIA", version: env!("CARGO_PKG_VERSION") }
 }
 
+#[derive(Default)]
+pub struct Player(Mutex<Option<Controller>>);
+
+fn pick_media(app: &tauri::AppHandle) -> Result<Vec<String>, String> {
+    let audio = &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif"];
+    let video = &["mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"];
+    let all = &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif", "mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"];
+    let Some(files) = app.dialog().file()
+        .add_filter("Semua media", all)
+        .add_filter("Audio", audio)
+        .add_filter("Video (suara saja)", video)
+        .blocking_pick_files()
+    else {
+        return Ok(Vec::new());
+    };
+    files.into_iter()
+        .map(|f| f.into_path().map_err(|e| e.to_string())?.to_str().map(str::to_string).ok_or_else(|| "Nama file tidak didukung".into()))
+        .collect()
+}
+
+fn with_player<T>(player: &State<'_, Player>, create: bool, f: impl FnOnce(&mut Controller) -> Result<T, String>) -> Result<Option<T>, String> {
+    let mut slot = player.0.lock().map_err(|e| e.to_string())?;
+    if slot.is_none() && create {
+        *slot = Some(Controller::new(&[])?);
+    }
+    slot.as_mut().map(f).transpose()
+}
+
+#[tauri::command]
+pub async fn player_open(app: tauri::AppHandle, player: State<'_, Player>) -> Result<(), String> {
+    let paths = pick_media(&app)?;
+    if !paths.is_empty() { with_player(&player, true, |c| c.open_many(paths))?; }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn player_add(app: tauri::AppHandle, player: State<'_, Player>) -> Result<(), String> {
+    let paths = pick_media(&app)?;
+    if !paths.is_empty() { with_player(&player, true, |c| c.enqueue_many(paths))?; }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_toggle(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, Controller::toggle)?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_next(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, Controller::next)?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_prev(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, Controller::previous)?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_toggle_shuffle(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, |c| { c.toggle_shuffle(); Ok(()) })?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_cycle_repeat(player: State<'_, Player>) -> Result<(), String> {
+    with_player(&player, false, |c| { c.cycle_repeat(); Ok(()) })?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_seek(player: State<'_, Player>, seconds: f64) -> Result<(), String> {
+    with_player(&player, false, |c| c.seek(seconds))?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_volume(player: State<'_, Player>, volume: f64) -> Result<(), String> {
+    with_player(&player, false, |c| c.volume(volume))?; Ok(())
+}
+
+#[tauri::command]
+pub fn player_status(player: State<'_, Player>) -> Result<Status, String> {
+    Ok(with_player(&player, false, Controller::poll_status)?.unwrap_or_default())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
     #[test]
     fn app_info_has_name_and_version() {
         let info = app_info();
         assert_eq!(info.name, "LYBMEDIA");
         assert!(!info.version.is_empty());
-    }
-}
-
-use crate::engine::controller::{Controller, Status};
-use std::sync::Mutex;
-use tauri::State;
-use tauri_plugin_dialog::DialogExt;
-
-#[derive(Default)]
-pub struct Player(Mutex<Option<Controller>>);
-
-#[tauri::command]
-pub async fn player_open(app: tauri::AppHandle, player: State<'_, Player>) -> Result<(), String> {
-    let picked = app
-        .dialog()
-        .file()
-        .add_filter("Semua media", &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif", "mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"])
-        .add_filter("Audio", &["mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "aiff", "aif"])
-        .add_filter("Video (suara saja)", &["mp4", "mkv", "avi", "mov", "wmv", "webm", "mpg", "mpeg", "ts"])
-        .blocking_pick_file();
-    let Some(file) = picked else { return Ok(()) };
-    let file = file.into_path().map_err(|e| e.to_string())?;
-    let path = file.to_str().ok_or("Nama file tidak didukung")?;
-    let mut slot = player.0.lock().map_err(|e| e.to_string())?;
-    if slot.is_none() {
-        *slot = Some(Controller::new(&[])?);
-    }
-    slot.as_mut().ok_or("Pemutar belum siap")?.open(path)
-}
-
-#[tauri::command]
-pub fn player_toggle(player: State<'_, Player>) -> Result<(), String> {
-    match player.0.lock().map_err(|e| e.to_string())?.as_mut() {
-        Some(controller) => controller.toggle(),
-        None => Ok(()),
-    }
-}
-
-#[tauri::command]
-pub fn player_status(player: State<'_, Player>) -> Result<Status, String> {
-    let slot = player.0.lock().map_err(|e| e.to_string())?;
-    Ok(slot.as_ref().map(Controller::status).unwrap_or_default())
-}
-
-#[tauri::command]
-pub fn player_seek(player: State<'_, Player>, seconds: f64) -> Result<(), String> {
-    match player.0.lock().map_err(|e| e.to_string())?.as_mut() {
-        Some(controller) => controller.seek(seconds),
-        None => Ok(()),
-    }
-}
-
-#[tauri::command]
-pub fn player_volume(player: State<'_, Player>, volume: f64) -> Result<(), String> {
-    match player.0.lock().map_err(|e| e.to_string())?.as_mut() {
-        Some(controller) => controller.volume(volume),
-        None => Ok(()),
     }
 }

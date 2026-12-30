@@ -1,11 +1,18 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { FolderOpen, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2 } from '@lucide/svelte'
+  import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2 } from '@lucide/svelte'
 
-  type Status = { state: string; title: string | null; position: number; duration: number }
+  type Status = {
+    state: string; title: string | null; position: number; duration: number
+    queue_pos: number; queue_len: number; has_prev: boolean; has_next: boolean
+    shuffle: boolean; repeat: 'Off' | 'One' | 'All'
+  }
   const desktop = isTauri()
-  let status = $state<Status>({ state: 'Idle', title: null, position: 0, duration: 0 })
+  let status = $state<Status>({
+    state: 'Idle', title: null, position: 0, duration: 0,
+    queue_pos: 0, queue_len: 0, has_prev: false, has_next: false, shuffle: false, repeat: 'Off',
+  })
   let error = $state('')
   let drag = $state<number | null>(null)
   let volume = $state(Number(localStorage.getItem('lybmedia.volume') ?? 80))
@@ -24,8 +31,8 @@
       error = String(e)
     }
   }
-  async function open() {
-    await run('player_open')
+  async function pick(command: 'player_open' | 'player_add') {
+    await run(command)
     if (!error) await run('player_volume', { volume })
   }
   async function seek(seconds: number) {
@@ -44,16 +51,24 @@
   })
 </script>
 <footer>
-  <span class="title">{status.title ?? 'No media loaded'}</span>
+  <div class="meta">
+    <span class="title">{status.title ?? 'No media loaded'}</span>
+    {#if status.queue_len > 1}
+      <span class="queue">{status.queue_pos} / {status.queue_len}</span>
+    {/if}
+  </div>
   <div class="center">
     <div class="buttons">
-      <button disabled aria-label="Shuffle"><Shuffle size={16} /></button>
-      <button disabled aria-label="Previous"><SkipBack size={16} /></button>
+      <button class:on={status.shuffle} disabled={status.queue_len === 0} aria-label="Shuffle" title="Shuffle" onclick={() => run('player_toggle_shuffle')}><Shuffle size={16} /></button>
+      <button disabled={!status.has_prev} aria-label="Previous" title="Previous" onclick={() => run('player_prev')}><SkipBack size={16} /></button>
       <button class="main" disabled={status.state === 'Idle'} aria-label="Play or pause" onclick={() => run('player_toggle')}>
         {#if status.state === 'Playing'}<Pause size={18} />{:else}<Play size={18} />{/if}
       </button>
-      <button disabled aria-label="Next"><SkipForward size={16} /></button>
-      <button disabled aria-label="Repeat"><Repeat size={16} /></button>
+      <button disabled={!status.has_next} aria-label="Next" title="Next" onclick={() => run('player_next')}><SkipForward size={16} /></button>
+      <button class="repeat" class:on={status.repeat !== 'Off'} disabled={status.queue_len === 0} aria-label="Repeat" title={`Repeat: ${status.repeat}`} onclick={() => run('player_cycle_repeat')}>
+        <Repeat size={16} />
+        {#if status.repeat === 'One'}<span class="one">1</span>{/if}
+      </button>
     </div>
     <div class="seek">
       <span>{time(drag ?? status.position)}</span>
@@ -73,15 +88,21 @@
     <Volume2 size={16} />
     <input class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
       oninput={(e) => setVolume(Number(e.currentTarget.value))} />
-    <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={open}><FolderOpen size={18} /></button>
+    <button disabled={!desktop} aria-label="Tambah ke antrean" title="Tambah ke antrean" onclick={() => pick('player_add')}><ListPlus size={18} /></button>
+    <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={() => pick('player_open')}><FolderOpen size={18} /></button>
   </div>
 </footer>
 <style>
   footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr minmax(240px, 2fr) 1fr; align-items: center; gap: 12px; padding: 0 16px; background: var(--bg-surface); border-top: 1px solid var(--border-color); }
   span { color: var(--text-secondary); font-size: 12px; }
+  .meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .title, .error { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+  .queue { flex-shrink: 0; opacity: 0.75; }
   .center { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .buttons { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .buttons button.on { color: var(--accent-primary); }
+  .repeat { position: relative; }
+  .one { position: absolute; right: 0; bottom: 0; font-size: 9px; font-weight: 700; color: var(--accent-primary); }
   .main { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-primary); color: #fff; }
   .main:disabled { opacity: 0.5; }
   .seek { display: flex; align-items: center; gap: 8px; }

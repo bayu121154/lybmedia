@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.5.0', title: 'Antrean dan kontrol lagu', notes: 'Pilih banyak file, Next/Previous, Shuffle, Repeat, dan lanjut otomatis.' },
   { version: '0.4.0', title: 'Seek dan volume', notes: 'Geser posisi lagu dan atur volume.' },
   { version: '0.3.1', title: 'Format lengkap', notes: 'Semua format audio bisa dipilih. Video masih suara saja.' },
   { version: '0.3.0', title: 'Pemutaran audio (awal)', notes: 'Buka file audio lalu Play atau Pause.' },

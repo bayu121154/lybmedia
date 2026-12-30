@@ -1,4 +1,8 @@
-use super::{mpv::Mpv, state::PlaybackState};
+use super::{
+    mpv::Mpv,
+    queue::{Queue, Repeat},
+    state::PlaybackState,
+};
 
 #[derive(Debug, Default, serde::Serialize)]
 pub struct Status {
@@ -6,25 +10,69 @@ pub struct Status {
     pub title: Option<String>,
     pub position: f64,
     pub duration: f64,
+    pub queue_pos: usize,
+    pub queue_len: usize,
+    pub has_prev: bool,
+    pub has_next: bool,
+    pub shuffle: bool,
+    pub repeat: Repeat,
 }
 
 pub struct Controller {
     mpv: Mpv,
+    queue: Queue,
     loaded: bool,
+    eof_handled: bool,
 }
 
 impl Controller {
     pub fn new(extra: &[(&str, &str)]) -> Result<Self, String> {
         let mut options = vec![("vid", "no"), ("audio-display", "no"), ("idle", "yes"), ("keep-open", "yes")];
         options.extend_from_slice(extra);
-        Ok(Self { mpv: Mpv::new(&options)?, loaded: false })
+        Ok(Self { mpv: Mpv::new(&options)?, queue: Queue::default(), loaded: false, eof_handled: false })
     }
 
-    pub fn open(&mut self, path: &str) -> Result<(), String> {
+    fn load_current(&mut self) -> Result<(), String> {
+        let Some(path) = self.queue.current().map(str::to_string) else {
+            return Ok(());
+        };
         self.mpv.set("pause", "no")?;
-        self.mpv.command(&["loadfile", path])?;
+        self.mpv.command(&["loadfile", &path])?;
         self.loaded = true;
+        self.eof_handled = false;
         Ok(())
+    }
+
+    pub fn open_many(&mut self, paths: Vec<String>) -> Result<(), String> {
+        if paths.is_empty() {
+            return Ok(());
+        }
+        self.queue.replace(paths);
+        self.load_current()
+    }
+
+    pub fn enqueue_many(&mut self, paths: Vec<String>) -> Result<(), String> {
+        if paths.is_empty() {
+            return Ok(());
+        }
+        self.queue.add_many(paths);
+        if !self.loaded { self.load_current() } else { Ok(()) }
+    }
+
+    pub fn next(&mut self) -> Result<(), String> {
+        if self.queue.next().is_some() { self.load_current() } else { Ok(()) }
+    }
+
+    pub fn previous(&mut self) -> Result<(), String> {
+        if self.queue.previous().is_some() { self.load_current() } else { Ok(()) }
+    }
+
+    pub fn toggle_shuffle(&mut self) {
+        self.queue.set_shuffle(!self.queue.shuffle);
+    }
+
+    pub fn cycle_repeat(&mut self) {
+        self.queue.repeat = self.queue.repeat.cycle();
     }
 
     fn is(&self, property: &str) -> bool {
@@ -41,6 +89,7 @@ impl Controller {
         }
         if self.is("eof-reached") {
             self.mpv.command(&["seek", "0", "absolute"])?;
+            self.eof_handled = false;
             self.mpv.set("pause", "no")
         } else {
             self.mpv.command(&["cycle", "pause"])
@@ -51,6 +100,7 @@ impl Controller {
         if !self.loaded {
             return Ok(());
         }
+        self.eof_handled = false;
         self.mpv.command(&["seek", &seconds.max(0.0).to_string(), "absolute"])
     }
 
@@ -58,9 +108,33 @@ impl Controller {
         self.mpv.set("volume", &volume.clamp(0.0, 100.0).to_string())
     }
 
+    pub fn poll_status(&mut self) -> Result<Status, String> {
+        if self.loaded {
+            let eof = self.is("eof-reached");
+            if !eof {
+                self.eof_handled = false;
+            } else if !self.eof_handled {
+                self.eof_handled = true;
+                if self.queue.track_ended().is_some() {
+                    self.load_current()?;
+                }
+            }
+        }
+        Ok(self.status())
+    }
+
     pub fn status(&self) -> Status {
+        let base = Status {
+            queue_pos: self.queue.position(),
+            queue_len: self.queue.len(),
+            has_prev: self.queue.has_prev(),
+            has_next: self.queue.has_next(),
+            shuffle: self.queue.shuffle,
+            repeat: self.queue.repeat,
+            ..Status::default()
+        };
         if !self.loaded {
-            return Status::default();
+            return base;
         }
         let duration = self.number("duration");
         let state = if self.is("idle-active") {
@@ -74,7 +148,7 @@ impl Controller {
         } else {
             PlaybackState::Playing
         };
-        Status { state, title: self.mpv.get("media-title"), position: self.number("time-pos"), duration }
+        Status { state, title: self.mpv.get("media-title"), position: self.number("time-pos"), duration, ..base }
     }
 }
 
@@ -103,11 +177,13 @@ mod tests {
     }
 
     #[test]
-    fn plays_and_pauses_a_file() {
-        let path = std::env::temp_dir().join("lybmedia-test.wav");
-        std::fs::write(&path, silent_wav(5)).unwrap();
+    fn plays_seeks_and_navigates_queue() {
+        let a = std::env::temp_dir().join("lybmedia-test-a.wav");
+        let b = std::env::temp_dir().join("lybmedia-test-b.wav");
+        std::fs::write(&a, silent_wav(5)).unwrap();
+        std::fs::write(&b, silent_wav(5)).unwrap();
         let mut player = Controller::new(&[("ao", "null")]).unwrap();
-        player.open(path.to_str().unwrap()).unwrap();
+        player.open_many(vec![a.to_str().unwrap().into(), b.to_str().unwrap().into()]).unwrap();
         for _ in 0..100 {
             if player.status().state == PlaybackState::Playing {
                 break;
@@ -121,5 +197,9 @@ mod tests {
         player.seek(3.0).unwrap();
         std::thread::sleep(std::time::Duration::from_millis(300));
         assert!(player.status().position >= 2.5);
+        player.next().unwrap();
+        assert_eq!(player.status().queue_pos, 2);
+        player.previous().unwrap();
+        assert_eq!(player.status().queue_pos, 1);
     }
 }
