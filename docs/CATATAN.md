@@ -4,9 +4,9 @@ Status: v0.2.0 dites di browser Codespaces. Belum di-build ulang ke Windows.
 ## Belum selesai
 - [x] Link GitHub, Instagram, Threads, Telegram
 - [ ] Link donasi dan gambar QRIS (public/donasi.png)
-- [ ] Pilih tema default (Dark Glass / LYB Red)
+- [x] Tema default LYB Red
 - [ ] Appearance: warna aksen, efek kaca, animasi
-- [ ] System tray, dan perilaku tombol X
+- [ ] System tray dan tombol X: sudah dibuat, belum dites di PC
 - [ ] Lisensi: GPL atau tertutup (LGPL)
 - [ ] Update otomatis (saran: repo public lybmedia-releases)
 - [ ] Build Windows v0.2.0, cek ikon dan tema

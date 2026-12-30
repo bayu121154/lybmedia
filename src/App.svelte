@@ -6,6 +6,7 @@
   import Support from './pages/Support.svelte'
   import About from './pages/About.svelte'
   import Updates from './pages/Updates.svelte'
+  import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
 </script>
@@ -13,7 +14,7 @@
 <div class="shell">
   <Sidebar active={page} onselect={(next) => (page = next)} />
   <main>
-    <h1>{page}</h1>
+    <Header title={page} onselect={(next) => (page = next)} />
     {#if page === 'Home'}
       <StateView title="Your library is empty" message="Adding music and video folders is not implemented yet." />
     {:else if page === 'Settings'}
@@ -35,5 +36,4 @@
   .shell { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 1fr 80px; height: 100vh; }
   .shell :global(nav), main { min-height: 0; }
   main { overflow-y: auto; padding: 24px 32px; }
-  h1 { font-size: 24px; margin: 0 0 20px; }
 </style>

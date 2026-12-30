@@ -12,7 +12,7 @@ export type ThemeId = (typeof themes)[number]['id']
 
 const KEY = 'lybmedia.theme'
 const lightQuery = window.matchMedia('(prefers-color-scheme: light)')
-let current: ThemeId = 'dark'
+let current: ThemeId = 'red'
 
 function apply() {
   const resolved = current === 'system' ? (lightQuery.matches ? 'light' : 'dark') : current
@@ -36,9 +36,9 @@ export function setTheme(id: ThemeId) {
 export function initTheme() {
   try {
     const saved = localStorage.getItem(KEY)
-    current = themes.find((t) => t.id === saved)?.id ?? 'dark'
+    current = themes.find((t) => t.id === saved)?.id ?? 'red'
   } catch {
-    current = 'dark'
+    current = 'red'
   }
   apply()
   lightQuery.addEventListener('change', apply)

@@ -67,3 +67,11 @@ body {
   --glass: rgba(28, 17, 20, .6); --sidebar-glass: rgba(20, 11, 13, .75);
   --glow-1: rgba(225, 29, 46, .28); --glow-2: rgba(255, 59, 59, .14);
 }
+
+:root[data-glass='off'] #app .shell nav,
+:root[data-glass='off'] #app .shell footer,
+:root[data-glass='off'] #app main section { background: var(--bg-surface); backdrop-filter: none; }
+:root[data-glass='strong'] #app .shell nav,
+:root[data-glass='strong'] #app .shell footer,
+:root[data-glass='strong'] #app main section { backdrop-filter: blur(36px) saturate(1.5); }
+:root[data-motion='off'] * { transition: none !important; animation: none !important; }
