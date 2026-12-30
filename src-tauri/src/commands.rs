@@ -193,3 +193,13 @@ pub fn player_mute(player: State<'_, Player>) -> Result<(), String> {
     with_player(&player, false, Controller::toggle_mute)?;
     Ok(())
 }
+
+#[tauri::command]
+pub fn player_eq_set(player: State<'_, Player>, gains: Vec<f64>) -> Result<(), String> {
+    with_player(&player, true, |c| c.equalizer(gains))?;
+    Ok(())
+}
+#[tauri::command]
+pub fn player_eq_get(player: State<'_, Player>) -> Result<Vec<f64>, String> {
+    Ok(with_player(&player, true, |c| Ok(c.equalizer_gains()))?.unwrap_or_default())
+}

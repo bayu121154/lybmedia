@@ -27,6 +27,15 @@
 
   const time = (s: number) => (s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '')
 
+  // True when two words differ by at most one typo.
+  function near(a: string, b: string) {
+    if (Math.abs(a.length - b.length) > 1) return false
+    let i = 0
+    while (i < a.length && a[i] === b[i]) i++
+    const x = a.slice(i), y = b.slice(i)
+    return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y
+      || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+  }
   async function load() {
     items = await invoke<Item[]>('library_items')
     folders = await invoke<string[]>('library_folders')
@@ -86,7 +95,11 @@
     if (page === 'Search') {
       const words = query.toLowerCase().split(' ').filter(Boolean)
       if (words.length === 0) return []
-      return items.filter((i) => words.every((w) => `${i.title} ${i.artist ?? ''} ${i.album ?? ''}`.toLowerCase().includes(w)))
+      return items.filter((i) => {
+        const text = `${i.title} ${i.artist ?? ''} ${i.album ?? ''}`.toLowerCase()
+        const parts = text.split(/[^\p{L}\p{N}]+/u)
+        return words.every((w) => text.includes(w) || (w.length >= 4 && parts.some((p) => near(w, p))))
+      })
     }
     return []
   })

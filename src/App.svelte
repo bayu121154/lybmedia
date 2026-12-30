@@ -9,6 +9,7 @@
   import Updates from './pages/Updates.svelte'
   import Library from './pages/Library.svelte'
   import Playlists from './pages/Playlists.svelte'
+  import AudioLab from './pages/AudioLab.svelte'
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
@@ -21,6 +22,8 @@
     <Header title={page} onselect={(next) => (page = next)} />
     {#if libraryPages.includes(page)}
       {#key page}<Library {page} />{/key}
+    {:else if page === 'Audio Lab'}
+      <AudioLab />
     {:else if page === 'Playlists'}
       <Playlists />
     {:else if page === 'Now Playing'}

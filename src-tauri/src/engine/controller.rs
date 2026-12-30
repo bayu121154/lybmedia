@@ -28,6 +28,7 @@ pub struct Controller {
     counted: bool,
     resume: Vec<(String, f64)>,
     hidden: bool,
+    eq: Vec<f64>,
 }
 
 impl Controller {
@@ -46,7 +47,7 @@ impl Controller {
         ] {
             mpv.command(&["keybind", key, action])?;
         }
-        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false, resume: Vec::new(), hidden: false })
+        Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false, resume: Vec::new(), hidden: false, eq: Vec::new() })
     }
 
     fn load_current(&mut self) -> Result<(), String> {
@@ -321,11 +322,13 @@ impl Controller {
             speed: self.number("speed"),
             muted: self.is("mute"),
             resume: self.resume.clone(),
+            eq: self.eq.clone(),
         }
     }
     /// Restores the last queue, paused and without opening the video window.
     pub fn restore(&mut self, s: super::session::Session) -> Result<(), String> {
         self.resume = s.resume;
+        let _ = self.equalizer(s.eq);
         if s.speed > 0.0 {
             self.speed(s.speed)?;
         }
@@ -353,5 +356,41 @@ impl Controller {
         self.eof_handled = false;
         self.counted = position > 0.0;
         Ok(())
+    }
+}
+
+impl Controller {
+    /// Preamp followed by 10 bands in dB. Empty or all zero switches the filter off.
+    pub fn equalizer(&mut self, gains: Vec<f64>) -> Result<(), String> {
+        if !gains.is_empty() && gains.len() != 11 {
+            return Err("Data equalizer tidak valid".into());
+        }
+        let gains: Vec<f64> = gains.iter().map(|g| g.clamp(-12.0, 12.0)).collect();
+        let filter = if gains.iter().all(|g| *g == 0.0) {
+            String::new()
+        } else {
+            let bands = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+            let mut chain = vec![format!("volume={}dB", gains[0])];
+            chain.extend(bands.iter().zip(&gains[1..]).map(|(f, g)| format!("equalizer=f={f}:t=o:w=1:g={g}")));
+            format!("lavfi=[{}]", chain.join(","))
+        };
+        self.mpv.set("af", &filter)?;
+        self.eq = gains;
+        Ok(())
+    }
+    pub fn equalizer_gains(&self) -> Vec<f64> {
+        self.eq.clone()
+    }
+}
+#[cfg(test)]
+mod eq_tests {
+    use super::*;
+    #[test]
+    fn equalizer_is_accepted_and_kept() {
+        let mut player = Controller::new(&[("ao", "null")]).unwrap();
+        player.equalizer(vec![3.0; 11]).unwrap();
+        assert_eq!(player.session().eq, vec![3.0; 11]);
+        player.equalizer(Vec::new()).unwrap();
+        assert!(player.equalizer(vec![1.0]).is_err());
     }
 }

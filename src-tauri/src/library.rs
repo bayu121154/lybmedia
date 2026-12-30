@@ -378,3 +378,72 @@ mod playlist_tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 }
+
+fn parse_playlist(text: &str, pls: bool, base: &Path) -> Vec<String> {
+    text.trim_start_matches('\u{feff}')
+        .lines()
+        .map(str::trim)
+        .filter_map(|line| {
+            if pls {
+                let (key, value) = line.split_once('=')?;
+                key.to_ascii_lowercase().starts_with("file").then_some(value)
+            } else {
+                (!line.is_empty() && !line.starts_with('#')).then_some(line)
+            }
+        })
+        .map(|entry| {
+            let entry = if cfg!(windows) { entry.replace('/', "\\") } else { entry.to_string() };
+            base.join(entry).to_string_lossy().into_owned()
+        })
+        .collect()
+}
+impl Library {
+    fn import_playlist(&self, name: &str, paths: &[String]) -> Result<(), String> {
+        let id = {
+            let db = self.0.lock().map_err(err)?;
+            db.execute("INSERT INTO playlists (name) VALUES (?1)", [name]).map_err(err)?;
+            db.last_insert_rowid()
+        };
+        self.set_playlist(id, paths)
+    }
+}
+#[tauri::command]
+pub async fn playlist_import(app: tauri::AppHandle, library: State<'_, Library>) -> Result<(), String> {
+    let Some(file) = app.dialog().file().add_filter("Playlist", &["m3u", "m3u8", "pls"]).blocking_pick_file() else {
+        return Ok(());
+    };
+    let file = file.into_path().map_err(err)?;
+    let text = String::from_utf8_lossy(&std::fs::read(&file).map_err(err)?).into_owned();
+    let pls = file.extension().is_some_and(|e| e.eq_ignore_ascii_case("pls"));
+    let mut paths = parse_playlist(&text, pls, file.parent().unwrap_or(Path::new("")));
+    paths.retain(|p| crate::commands::is_media(p));
+    if paths.is_empty() {
+        return Err("Tidak ada file media yang ditemukan di playlist".into());
+    }
+    library.import_playlist(&file.file_stem().unwrap_or_default().to_string_lossy(), &paths)
+}
+#[tauri::command]
+pub async fn playlist_export(app: tauri::AppHandle, library: State<'_, Library>, id: i64) -> Result<(), String> {
+    let list = library.list_playlists()?.into_iter().find(|p| p.id == id).ok_or("Playlist tidak ditemukan")?;
+    let name: String = list.name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).collect();
+    let Some(file) = app.dialog().file()
+        .add_filter("Playlist M3U8", &["m3u8"])
+        .set_file_name(format!("{name}.m3u8"))
+        .blocking_save_file()
+    else {
+        return Ok(());
+    };
+    let text = format!("#EXTM3U\n{}\n", list.paths.join("\n"));
+    std::fs::write(file.into_path().map_err(err)?, text).map_err(err)
+}
+#[cfg(test)]
+mod m3u_tests {
+    use super::*;
+    #[test]
+    fn parses_m3u_and_pls() {
+        let base = Path::new("music");
+        let expected = vec![base.join("a.mp3").to_string_lossy().into_owned()];
+        assert_eq!(parse_playlist("\u{feff}#EXTM3U\r\n#EXTINF:1,A\r\na.mp3\r\n", false, base), expected);
+        assert_eq!(parse_playlist("[playlist]\nFile1=a.mp3\nTitle1=A\n", true, base), expected);
+    }
+}

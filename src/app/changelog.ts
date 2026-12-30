@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.14.0', title: 'Equalizer', notes: 'Equalizer 10 band, impor dan ekspor playlist, Search toleran typo.' },
   { version: '0.13.0', title: 'Playlist', notes: 'Buat dan atur playlist. Folder library dipantau otomatis.' },
   { version: '0.12.0', title: 'Lanjutkan pemutaran', notes: 'Resume video dan audio panjang, antrean tersimpan, kecepatan 0,5x-2x, dan mute (M).' },
   { version: '0.11.0', title: 'Library', notes: 'Tambah folder, All Music, Albums, Artists, Videos, Search, Favorites, dan riwayat.' },

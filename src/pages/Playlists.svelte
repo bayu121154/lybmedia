@@ -69,6 +69,7 @@
       <button class="btn" onclick={() => { open = null; confirm = false }}>← Kembali</button>
       <strong>{selected.name}</strong>
       <button class="btn" onclick={() => play(selected!, 0)}>Putar semua</button>
+      <button class="btn" disabled={selected.paths.length === 0} onclick={() => run('playlist_export', { id: selected!.id })}>Ekspor M3U8</button>
       <button class="btn" onclick={() => destroy(selected!)}>{confirm ? 'Yakin hapus?' : 'Hapus playlist'}</button>
     </div>
     {#if selected.paths.length === 0}
@@ -90,6 +91,7 @@
     <form class="bar" onsubmit={create}>
       <input aria-label="Nama playlist" placeholder="Nama playlist baru" bind:value={name} />
       <button class="btn" disabled={!name.trim()}>Buat</button>
+      <button type="button" class="btn" onclick={() => run('playlist_import')}>Impor M3U/PLS</button>
     </form>
     <ul>
       {#each lists as list (list.id)}

@@ -13,6 +13,7 @@ pub struct Session {
     pub speed: f64,
     pub muted: bool,
     pub resume: Vec<(String, f64)>,
+    pub eq: Vec<f64>,
 }
 
 #[derive(Default)]
