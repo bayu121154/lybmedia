@@ -114,6 +114,8 @@
   let home = $derived([
     { title: 'Terakhir diputar', list: items.filter((i) => i.last_played).sort((a, b) => b.last_played! - a.last_played!).slice(0, 8) },
     { title: 'Baru ditambahkan', list: [...items].sort((a, b) => b.added - a.added).slice(0, 8) },
+    { title: 'Favorit', list: items.filter((i) => i.favorite).slice(0, 8) },
+    { title: 'Paling sering diputar', list: items.filter((i) => i.play_count > 0).sort((a, b) => b.play_count - a.play_count).slice(0, 8) },
   ])
 
   onMount(() => {

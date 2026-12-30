@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.15.1', title: 'Home', notes: 'Home menampilkan Favorit dan Paling sering diputar.' },
   { version: '0.15.0', title: 'Output audio', notes: 'Pilih perangkat audio, ReplayGain, urutkan library, dan sapaan di Home.' },
   { version: '0.14.0', title: 'Equalizer', notes: 'Equalizer 10 band, impor dan ekspor playlist, Search toleran typo.' },
   { version: '0.13.0', title: 'Playlist', notes: 'Buat dan atur playlist. Folder library dipantau otomatis.' },
