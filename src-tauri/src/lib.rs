@@ -27,6 +27,9 @@ pub fn run() {
             commands::player_seek,
             commands::player_volume,
             commands::player_status,
+            commands::player_queue,
+            commands::player_jump,
+            commands::player_remove,
             commands::player_drop,
         ])
         .setup(|app| {

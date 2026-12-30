@@ -203,3 +203,26 @@ mod tests {
         assert_eq!(player.status().queue_pos, 1);
     }
 }
+
+impl Controller {
+    pub fn queue_list(&self) -> Vec<super::queue::QueueItem> {
+        self.queue.list()
+    }
+
+    pub fn jump(&mut self, at: usize) -> Result<(), String> {
+        if self.queue.jump(at) { self.load_current() } else { Ok(()) }
+    }
+
+    pub fn remove(&mut self, at: usize) -> Result<(), String> {
+        let paused = self.is("pause");
+        if !self.queue.remove(at) {
+            return Ok(());
+        }
+        if self.queue.len() == 0 {
+            self.loaded = false;
+            return self.mpv.command(&["stop"]);
+        }
+        self.load_current()?;
+        if paused { self.mpv.set("pause", "yes") } else { Ok(()) }
+    }
+}

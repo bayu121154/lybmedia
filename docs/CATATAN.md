@@ -5,11 +5,11 @@
 - [x] Putar musik, Play/Pause (v0.3.x)
 
 ## Belum dites (v0.6.0)
-- [ ] Seek dan volume
-- [ ] Pilih banyak lagu, Next/Previous, lanjut otomatis
-- [ ] Shuffle dan Repeat
-- [ ] Drag and drop
-- [ ] Shortcut keyboard
+- [x] Seek dan volume
+- [x] Pilih banyak lagu, Next/Previous, lanjut otomatis
+- [x] Shuffle dan Repeat
+- [x] Drag and drop
+- [x] Shortcut keyboard
 - [ ] Berbagai format audio dan video (suara)
 - [ ] Menu tray, link sosial, QR Saweria
 

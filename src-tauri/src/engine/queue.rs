@@ -177,3 +177,68 @@ mod tests {
         assert_eq!(q.current(), Some("b.flac"));
     }
 }
+
+#[derive(Debug, Serialize)]
+pub struct QueueItem {
+    pub name: String,
+    pub current: bool,
+}
+
+impl Queue {
+    pub fn list(&self) -> Vec<QueueItem> {
+        self.order
+            .iter()
+            .enumerate()
+            .map(|(at, &i)| QueueItem {
+                name: std::path::Path::new(&self.items[i])
+                    .file_stem()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| self.items[i].clone()),
+                current: at == self.cursor,
+            })
+            .collect()
+    }
+
+    pub fn jump(&mut self, at: usize) -> bool {
+        let valid = at < self.order.len();
+        if valid {
+            self.cursor = at;
+        }
+        valid
+    }
+
+    /// Removes an entry (by play order). Returns true if it was the current one.
+    pub fn remove(&mut self, at: usize) -> bool {
+        if at >= self.order.len() {
+            return false;
+        }
+        let item = self.order.remove(at);
+        self.items.remove(item);
+        for i in self.order.iter_mut().filter(|i| **i > item) {
+            *i -= 1;
+        }
+        let was_current = at == self.cursor;
+        if at < self.cursor {
+            self.cursor -= 1;
+        }
+        self.cursor = self.cursor.min(self.order.len().saturating_sub(1));
+        was_current
+    }
+}
+
+#[cfg(test)]
+mod remove_tests {
+    use super::*;
+
+    #[test]
+    fn jump_and_remove() {
+        let mut q = Queue::default();
+        q.replace(vec!["a.mp3".into(), "b.mp3".into(), "c.mp3".into()]);
+        assert!(q.jump(1));
+        assert!(!q.remove(0));
+        assert_eq!(q.current(), Some("b.mp3"));
+        assert!(q.remove(0));
+        assert_eq!(q.current(), Some("c.mp3"));
+        assert_eq!(q.list().len(), 1);
+    }
+}

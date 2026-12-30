@@ -2,6 +2,7 @@
   import Sidebar from './components/common/Sidebar.svelte'
   import StateView from './components/common/StateView.svelte'
   import PlayerBar from './components/player/PlayerBar.svelte'
+  import NowPlaying from './pages/NowPlaying.svelte'
   import Settings from './pages/Settings.svelte'
   import Support from './pages/Support.svelte'
   import About from './pages/About.svelte'
@@ -17,6 +18,8 @@
     <Header title={page} onselect={(next) => (page = next)} />
     {#if page === 'Home'}
       <StateView title="Your library is empty" message="Adding music and video folders is not implemented yet." />
+    {:else if page === 'Now Playing'}
+      <NowPlaying />
     {:else if page === 'Settings'}
       <Settings />
     {:else if page === 'Support'}

@@ -124,3 +124,20 @@ pub fn player_drop(player: State<'_, Player>, paths: Vec<String>) -> Result<(), 
     with_player(&player, true, |c| c.open_many(media))?;
     Ok(())
 }
+
+#[tauri::command]
+pub fn player_queue(player: State<'_, Player>) -> Result<Vec<crate::engine::queue::QueueItem>, String> {
+    Ok(with_player(&player, false, |c| Ok(c.queue_list()))?.unwrap_or_default())
+}
+
+#[tauri::command]
+pub fn player_jump(player: State<'_, Player>, index: usize) -> Result<(), String> {
+    with_player(&player, false, |c| c.jump(index))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_remove(player: State<'_, Player>, index: usize) -> Result<(), String> {
+    with_player(&player, false, |c| c.remove(index))?;
+    Ok(())
+}
