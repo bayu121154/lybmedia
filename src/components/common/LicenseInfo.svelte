@@ -2,7 +2,7 @@
   const credits = [
     { name: 'mpv / libmpv, FFmpeg', license: 'GPL' },
     { name: 'Tauri', license: 'MIT / Apache-2.0' },
-    { name: 'Rust crates: Serde, log', license: 'MIT / Apache-2.0' },
+    { name: 'Rust crates: Serde, log, Lofty, base64', license: 'MIT / Apache-2.0' },
     { name: 'Svelte', license: 'MIT' },
     { name: 'Vite', license: 'MIT' },
     { name: 'Lucide Icons', license: 'ISC (sebagian MIT)' },

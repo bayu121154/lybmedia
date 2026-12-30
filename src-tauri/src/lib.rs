@@ -1,5 +1,6 @@
 mod commands;
 mod engine;
+mod metadata;
 mod tray;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -27,6 +28,7 @@ pub fn run() {
             commands::player_seek,
             commands::player_volume,
             commands::player_status,
+            commands::player_track,
             commands::player_queue,
             commands::player_jump,
             commands::player_remove,

@@ -141,3 +141,9 @@ pub fn player_remove(player: State<'_, Player>, index: usize) -> Result<(), Stri
     with_player(&player, false, |c| c.remove(index))?;
     Ok(())
 }
+
+#[tauri::command]
+pub async fn player_track(player: State<'_, Player>) -> Result<crate::metadata::Track, String> {
+    let list = with_player(&player, false, |c| Ok(c.queue_list()))?.unwrap_or_default();
+    Ok(list.iter().find(|i| i.current).map(|i| crate::metadata::read(&i.path)).unwrap_or_default())
+}

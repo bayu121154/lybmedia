@@ -182,6 +182,7 @@ mod tests {
 pub struct QueueItem {
     pub name: String,
     pub current: bool,
+    pub path: String,
 }
 
 impl Queue {
@@ -195,6 +196,7 @@ impl Queue {
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_else(|| self.items[i].clone()),
                 current: at == self.cursor,
+                path: self.items[i].clone(),
             })
             .collect()
     }
