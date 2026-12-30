@@ -1,33 +1,26 @@
 <script lang="ts">
-  import { invoke, isTauri } from '@tauri-apps/api/core'
+  import { isTauri } from '@tauri-apps/api/core'
+  import { getVersion } from '@tauri-apps/api/app'
   import LinkList from '../components/common/LinkList.svelte'
   import { socialLinks } from '../app/links'
 
-  interface AppInfo { name: string; version: string }
-  let version = $state(isTauri() ? '...' : 'Desktop app only')
-  if (isTauri()) {
-    invoke<AppInfo>('app_info')
-      .then((info) => (version = info.version))
-      .catch(() => (version = 'Unavailable'))
-  }
+  let version = $state('')
+  if (isTauri()) getVersion().then((v) => (version = v)).catch(() => (version = ''))
 </script>
 
-<section class="card">
+<p class="sub">Tentang aplikasi dan pembuatnya.</p>
+<section>
+  <img src="/logo.png" alt="Logo LYBMEDIA" width="72" height="72" />
   <h2>LYBMEDIA</h2>
-  <p class="tagline">Your Media. Your Experience. No Limits.</p>
-  <p class="meta">Version: {version}</p>
-  <p class="meta">Created by Bayu Adji Setiawan</p>
-</section>
-
-<section class="card">
-  <h3>Social Media</h3>
+  <p class="sub">{version ? `Version ${version}` : 'Versi tampil di aplikasi desktop'}</p>
+  <p>Pemutar musik dan video offline-first untuk Windows, sedang dalam pengembangan.</p>
+  <p class="sub">Created by <strong>Bayu Adji Setiawan</strong></p>
   <LinkList links={socialLinks} />
 </section>
 
 <style>
-  .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-  h2 { font-size: 18px; margin: 0 0 6px; }
-  h3 { font-size: 14px; color: var(--text-secondary); margin: 0 0 12px; }
-  .tagline { margin: 0 0 12px; color: var(--accent-secondary); }
-  .meta { margin: 4px 0; color: var(--text-secondary); }
+  section { max-width: 520px; padding: 24px; text-align: center; }
+  h2 { font-size: 18px; margin: 8px 0 0; }
+  .sub { color: var(--text-secondary); }
+  section :global(.links) { justify-content: center; }
 </style>
