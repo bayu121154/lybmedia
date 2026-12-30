@@ -1,6 +1,15 @@
 # LYBMEDIA
-Offline-first audio & video player for Windows (Tauri 2, Rust, Svelte, TypeScript).
+Your Media. Your Experience. No Limits.
 
-Status: Phase 1 (UI foundation). Playback, library and database are not implemented yet.
+Offline-first audio & video player for Windows 10/11 64-bit (Tauri 2, Rust, Svelte, TypeScript).
 
-See docs/BUILD.md for setup.
+## Status (v0.2.3)
+Phase 1: UI foundation. **Playback, library and database are not implemented yet.**
+
+Available: navigation, themes and appearance settings, About, Support, Updates (change log), system tray, single instance.
+
+## Docs
+- [Build](docs/BUILD.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Catatan](docs/CATATAN.md)

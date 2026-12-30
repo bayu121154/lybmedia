@@ -1,8 +1,15 @@
 # Build
-Codespaces (Ubuntu 24.04): Rust via rustup, plus
-libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev build-essential
+
+## Development (GitHub Codespaces, Ubuntu 24.04)
+Requires Rust (rustup) and: libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev build-essential
 
     npm install
     npm run dev
 
-Windows build: not set up yet. libmpv: not integrated yet.
+The browser preview is not the Windows app.
+
+## Windows installer
+GitHub: Actions > Build Windows > Run workflow. Download the artifact `lybmedia-installer`.
+The installer is unsigned, so SmartScreen may warn (More info > Run anyway).
+
+libmpv: not integrated yet.
