@@ -59,3 +59,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #app nav button { transition: none; }
 }
+
+:root[data-theme='red'] {
+  --bg-primary: #0C0809; --bg-surface: #1C1114; --bg-hover: #2E181D; --border-color: #331C21;
+  --accent-primary: #E11D2E; --accent-secondary: #FF6B6B; --text-secondary: #A89598;
+  --error: #F59E0B;
+  --glass: rgba(28, 17, 20, .6); --sidebar-glass: rgba(20, 11, 13, .75);
+  --glow-1: rgba(225, 29, 46, .28); --glow-2: rgba(255, 59, 59, .14);
+}
