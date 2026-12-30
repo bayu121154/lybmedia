@@ -9,6 +9,7 @@
   import Updates from './pages/Updates.svelte'
   import Library from './pages/Library.svelte'
   import Playlists from './pages/Playlists.svelte'
+  import Lyrics from './pages/Lyrics.svelte'
   import AudioLab from './pages/AudioLab.svelte'
   import Header from './components/common/Header.svelte'
 
@@ -24,6 +25,8 @@
       {#key page}<Library {page} />{/key}
     {:else if page === 'Audio Lab'}
       <AudioLab />
+    {:else if page === 'Lyrics Studio'}
+      <Lyrics />
     {:else if page === 'Playlists'}
       <Playlists />
     {:else if page === 'Now Playing'}

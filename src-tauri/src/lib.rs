@@ -30,6 +30,8 @@ pub fn run() {
             commands::player_volume,
             commands::player_speed,
             commands::player_mute,
+            commands::lyrics_load,
+            commands::lyrics_save,
             commands::player_eq_set,
             commands::player_eq_get,
             commands::player_audio,

@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.18.0', title: 'Lyrics Studio', notes: 'Lirik LRC tersinkron, edit, cap waktu, dan simpan.' },
   { version: '0.17.0', title: 'Tombol media', notes: 'Tombol media keyboard. Di jendela video: J subtitle, A audio track, V tampil/sembunyi subtitle, S screenshot, M mute.' },
   { version: '0.16.0', title: 'Now Playing baru', notes: 'Cover lebih besar, latar dari artwork, tombol favorit, dan label format.' },
   { version: '0.15.1', title: 'Home', notes: 'Home menampilkan Favorit dan Paling sering diputar.' },

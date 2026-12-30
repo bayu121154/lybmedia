@@ -248,3 +248,41 @@ pub fn media_keys(app: &tauri::AppHandle) -> Result<(), String> {
     }
     Ok(())
 }
+
+fn lrc_path(media: &str) -> Result<std::path::PathBuf, String> {
+    if !is_media(media) {
+        return Err("File media tidak ditemukan".into());
+    }
+    Ok(std::path::Path::new(media).with_extension("lrc"))
+}
+#[tauri::command]
+pub fn lyrics_load(path: String) -> Result<Option<String>, String> {
+    match std::fs::read(lrc_path(&path)?) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+#[tauri::command]
+pub fn lyrics_save(path: String, text: String) -> Result<(), String> {
+    if text.trim().is_empty() {
+        return Err("Lirik kosong, tidak disimpan".into());
+    }
+    std::fs::write(lrc_path(&path)?, text).map_err(|e| e.to_string())
+}
+#[cfg(test)]
+mod lyrics_tests {
+    use super::*;
+    #[test]
+    fn saves_next_to_the_song() {
+        let song = std::env::temp_dir().join(format!("lyb-lirik-{}.mp3", std::process::id()));
+        std::fs::write(&song, "x").unwrap();
+        let path = song.to_str().unwrap().to_string();
+        assert_eq!(lyrics_load(path.clone()).unwrap(), None);
+        lyrics_save(path.clone(), "[00:01.00]halo".into()).unwrap();
+        assert_eq!(lyrics_load(path.clone()).unwrap().as_deref(), Some("[00:01.00]halo"));
+        assert!(lyrics_save(path, "  ".into()).is_err());
+        std::fs::remove_file(song.with_extension("lrc")).unwrap();
+        std::fs::remove_file(song).unwrap();
+    }
+}
