@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.20.1', title: 'Ikon baru', notes: 'Logo merah diganti ikon baru di aplikasi dan installer.' },
   { version: '0.20.0', title: 'Audio track dan subtitle', notes: 'Pilih audio track dan subtitle, tambah file subtitle, atur jeda subtitle.' },
   { version: '0.19.0', title: 'Backup dan restore', notes: 'Cadangkan dan pulihkan library, favorit, riwayat, dan playlist.' },
   { version: '0.18.0', title: 'Lyrics Studio', notes: 'Lirik LRC tersinkron, edit, cap waktu, dan simpan.' },

@@ -540,6 +540,12 @@ mod track_tests {
             }
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
+        for _ in 0..100 {
+            if player.tracks().tracks.iter().any(|t| t.kind == "audio" && t.selected) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         assert!(player.tracks().tracks.iter().any(|t| t.kind == "audio" && t.selected));
         player.add_subtitle(srt.to_str().unwrap()).unwrap();
         assert!(player.tracks().tracks.iter().any(|t| t.kind == "sub" && t.selected));

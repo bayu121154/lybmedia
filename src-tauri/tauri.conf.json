@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "LYBMEDIA",
   "mainBinaryName": "LYBMEDIA",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "identifier": "com.bayu121154.lybmedia",
   "build": {
     "frontendDist": "../dist",
@@ -36,6 +36,11 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
     }
   }
 }
