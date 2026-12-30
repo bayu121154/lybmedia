@@ -218,3 +218,33 @@ pub fn player_set_replaygain(player: State<'_, Player>, mode: String) -> Result<
     with_player(&player, true, |c| c.set_replaygain(&mode))?;
     Ok(())
 }
+
+/// Play/pause, next and previous keys on the keyboard.
+pub fn media_keys(app: &tauri::AppHandle) -> Result<(), String> {
+    use tauri::Manager;
+    use tauri_plugin_global_shortcut::{Builder, Code, GlobalShortcutExt, Shortcut, ShortcutState};
+    let plugin = Builder::new()
+        .with_handler(|app, shortcut, event| {
+            if event.state() != ShortcutState::Pressed {
+                return;
+            }
+            let player = app.state::<Player>();
+            let result = match shortcut.key {
+                Code::MediaPlayPause => with_player(&player, false, Controller::toggle),
+                Code::MediaTrackNext => with_player(&player, false, Controller::next),
+                Code::MediaTrackPrevious => with_player(&player, false, Controller::previous),
+                _ => return,
+            };
+            if let Err(e) = result {
+                log::warn!("tombol media gagal: {e}");
+            }
+        })
+        .build();
+    app.plugin(plugin).map_err(|e| e.to_string())?;
+    for code in [Code::MediaPlayPause, Code::MediaTrackNext, Code::MediaTrackPrevious] {
+        if let Err(e) = app.global_shortcut().register(Shortcut::new(None, code)) {
+            log::warn!("tombol media sudah dipakai aplikasi lain: {e}");
+        }
+    }
+    Ok(())
+}

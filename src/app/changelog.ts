@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.17.0', title: 'Tombol media', notes: 'Tombol media keyboard. Di jendela video: J subtitle, A audio track, V tampil/sembunyi subtitle, S screenshot, M mute.' },
   { version: '0.16.0', title: 'Now Playing baru', notes: 'Cover lebih besar, latar dari artwork, tombol favorit, dan label format.' },
   { version: '0.15.1', title: 'Home', notes: 'Home menampilkan Favorit dan Paling sering diputar.' },
   { version: '0.15.0', title: 'Output audio', notes: 'Pilih perangkat audio, ReplayGain, urutkan library, dan sapaan di Home.' },

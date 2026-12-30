@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.16.0"
+version = "0.17.0"
 description = "A Tauri App"
 authors = ["you"]
 license = "GPL-3.0-or-later"
@@ -32,6 +32,7 @@ base64 = "0.22"
 rusqlite = { version = "0.32", features = ["bundled"] }
 walkdir = "2"
 notify = "8"
+tauri-plugin-global-shortcut = "2"
 
 [profile.dev]
 debug = 0

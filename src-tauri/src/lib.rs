@@ -71,6 +71,9 @@ pub fn run() {
                 app.state::<commands::Player>().open(&dir);
                 library::watch(app.handle().clone());
             }
+            if let Err(e) = commands::media_keys(app.handle()) {
+                log::warn!("tombol media tidak aktif: {e}");
+            }
             tray::setup(app)?;
             Ok(())
         })

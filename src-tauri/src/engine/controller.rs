@@ -44,9 +44,17 @@ impl Controller {
             ("SPACE", "cycle pause"),
             ("LEFT", "seek -5"),
             ("RIGHT", "seek 5"),
+            ("j", "cycle sub"),
+            ("a", "cycle audio"),
+            ("v", "cycle sub-visibility"),
+            ("s", "screenshot"),
+            ("m", "cycle mute"),
         ] {
             mpv.command(&["keybind", key, action])?;
         }
+        // Nama opsinya beda antar versi mpv, jadi kegagalan diabaikan.
+        let _ = mpv.set("screenshot-dir", "~~desktop/");
+        let _ = mpv.set("screenshot-directory", "~~desktop/");
         Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false, counted: false, resume: Vec::new(), hidden: false, eq: Vec::new() })
     }
 
