@@ -159,6 +159,10 @@
     <div class="bar">
       <button class="btn" disabled={busy} onclick={() => run('library_add_folder')}>Tambah folder</button>
       {#if folders.length > 0}<button class="btn" disabled={busy} onclick={() => run('library_rescan')}>Scan ulang</button>{/if}
+      <button class="btn" disabled={busy} onclick={() => run('library_backup')}>Backup</button>
+      <button class="btn" disabled={busy} onclick={() => { if (confirm !== 'restore') { confirm = 'restore' } else { confirm = ''; run('library_restore') } }}>
+        {confirm === 'restore' ? 'Yakin? Library sekarang akan diganti' : 'Restore'}
+      </button>
     </div>
     {#if items.length === 0}<p class="sub">Library masih kosong. Tambahkan folder musik atau video. File hanya dibaca.</p>{/if}
     {#if page === 'Folders'}

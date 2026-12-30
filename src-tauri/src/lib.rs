@@ -52,6 +52,8 @@ pub fn run() {
             library::playlist_set,
             library::playlist_import,
             library::playlist_export,
+            library::library_backup,
+            library::library_restore,
             commands::player_track,
             commands::player_queue,
             commands::player_jump,

@@ -447,3 +447,72 @@ mod m3u_tests {
         assert_eq!(parse_playlist("[playlist]\nFile1=a.mp3\nTitle1=A\n", true, base), expected);
     }
 }
+
+impl Library {
+    fn backup(&self, target: &Path) -> Result<(), String> {
+        let temp = target.with_extension("tmp");
+        if temp.exists() {
+            std::fs::remove_file(&temp).map_err(err)?;
+        }
+        let text = temp.to_str().ok_or("Nama file tidak didukung")?;
+        self.exec("VACUUM INTO ?1", text)?;
+        std::fs::rename(&temp, target).map_err(err)
+    }
+    /// Replaces the library with a backup. Nothing changes if any step fails.
+    fn restore(&self, source: &Path) -> Result<(), String> {
+        if !source.is_file() {
+            return Err("File backup tidak ditemukan".into());
+        }
+        let mut db = self.0.lock().map_err(err)?;
+        db.execute("ATTACH DATABASE ?1 AS src", [source.to_str().ok_or("Nama file tidak didukung")?]).map_err(err)?;
+        let result = (|| {
+            let version: i64 = db.query_row("PRAGMA src.user_version", [], |r| r.get(0)).map_err(err)?;
+            if version != 2 {
+                return Err("Bukan file backup LYBMEDIA yang cocok".to_string());
+            }
+            let tx = db.transaction().map_err(err)?;
+            for table in ["media_folders", "media_items", "playlists", "playlist_items"] {
+                tx.execute_batch(&format!("DELETE FROM main.{table}; INSERT INTO main.{table} SELECT * FROM src.{table};"))
+                    .map_err(err)?;
+            }
+            tx.commit().map_err(err)
+        })();
+        db.execute_batch("DETACH DATABASE src").map_err(err)?;
+        result
+    }
+}
+#[tauri::command]
+pub async fn library_backup(app: tauri::AppHandle, library: State<'_, Library>) -> Result<(), String> {
+    let Some(file) = app.dialog().file().add_filter("Backup LYBMEDIA", &["db"]).set_file_name("lybmedia-backup.db").blocking_save_file() else {
+        return Ok(());
+    };
+    library.backup(&file.into_path().map_err(err)?)
+}
+#[tauri::command]
+pub async fn library_restore(app: tauri::AppHandle, library: State<'_, Library>) -> Result<(), String> {
+    let Some(file) = app.dialog().file().add_filter("Backup LYBMEDIA", &["db"]).blocking_pick_file() else {
+        return Ok(());
+    };
+    library.restore(&file.into_path().map_err(err)?)
+}
+#[cfg(test)]
+mod backup_tests {
+    use super::*;
+    #[test]
+    fn backup_and_restore() {
+        let root = std::env::temp_dir().join(format!("lyb-backup-{}", std::process::id()));
+        let lib = Library::open(&root).unwrap();
+        lib.create_playlist("Santai").unwrap();
+        let file = root.join("cadangan.db");
+        lib.backup(&file).unwrap();
+        lib.backup(&file).unwrap();
+        let id = lib.list_playlists().unwrap()[0].id;
+        lib.delete_playlist(id).unwrap();
+        lib.restore(&file).unwrap();
+        assert_eq!(lib.list_playlists().unwrap().len(), 1);
+        std::fs::write(root.join("rusak.db"), "bukan database").unwrap();
+        assert!(lib.restore(&root.join("rusak.db")).is_err());
+        assert_eq!(lib.list_playlists().unwrap().len(), 1);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}

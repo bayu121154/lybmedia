@@ -58,6 +58,11 @@ impl Mpv {
             return Err("libmpv gagal dibuat".into());
         }
         let mpv = Mpv { handle, set_option, set_property, get_property, command, free, destroy, _lib: lib };
+        // Unused built-in scripts. Names vary between mpv versions, so unknown ones are skipped.
+        for name in ["load-stats-overlay", "load-osd-console", "load-console", "load-auto-profiles", "load-select", "load-positioning", "load-commands", "load-context-menu", "osc", "ytdl"] {
+            let (n, v) = (text(name)?, text("no")?);
+            let _ = unsafe { (mpv.set_option)(mpv.handle, n.as_ptr(), v.as_ptr()) };
+        }
         for (name, value) in options {
             let (n, v) = (text(name)?, text(value)?);
             check(unsafe { (mpv.set_option)(mpv.handle, n.as_ptr(), v.as_ptr()) }, name)?;
