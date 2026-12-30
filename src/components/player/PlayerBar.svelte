@@ -1,26 +1,41 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { FolderOpen, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat } from '@lucide/svelte'
+  import { FolderOpen, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2 } from '@lucide/svelte'
 
   type Status = { state: string; title: string | null; position: number; duration: number }
   const desktop = isTauri()
   let status = $state<Status>({ state: 'Idle', title: null, position: 0, duration: 0 })
   let error = $state('')
+  let drag = $state<number | null>(null)
+  let volume = $state(Number(localStorage.getItem('lybmedia.volume') ?? 80))
 
   const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
   async function refresh() {
     status = await invoke<Status>('player_status')
   }
-  async function run(command: string) {
+  async function run(command: string, args?: Record<string, unknown>) {
     try {
       error = ''
-      await invoke(command)
+      await invoke(command, args)
       await refresh()
     } catch (e) {
       error = String(e)
     }
+  }
+  async function open() {
+    await run('player_open')
+    if (!error) await run('player_volume', { volume })
+  }
+  async function seek(seconds: number) {
+    await run('player_seek', { seconds })
+    drag = null
+  }
+  function setVolume(value: number) {
+    volume = value
+    localStorage.setItem('lybmedia.volume', String(value))
+    run('player_volume', { volume })
   }
   onMount(() => {
     if (!desktop) return
@@ -30,30 +45,48 @@
 </script>
 <footer>
   <span class="title">{status.title ?? 'No media loaded'}</span>
-  <div>
-    <button disabled aria-label="Shuffle"><Shuffle size={18} /></button>
-    <button disabled aria-label="Previous"><SkipBack size={18} /></button>
-    <button disabled={status.state === 'Idle'} aria-label="Play or pause" onclick={() => run('player_toggle')}>
-      {#if status.state === 'Playing'}<Pause size={24} />{:else}<Play size={24} />{/if}
-    </button>
-    <button disabled aria-label="Next"><SkipForward size={18} /></button>
-    <button disabled aria-label="Repeat"><Repeat size={18} /></button>
+  <div class="center">
+    <div class="buttons">
+      <button disabled aria-label="Shuffle"><Shuffle size={16} /></button>
+      <button disabled aria-label="Previous"><SkipBack size={16} /></button>
+      <button class="main" disabled={status.state === 'Idle'} aria-label="Play or pause" onclick={() => run('player_toggle')}>
+        {#if status.state === 'Playing'}<Pause size={18} />{:else}<Play size={18} />{/if}
+      </button>
+      <button disabled aria-label="Next"><SkipForward size={16} /></button>
+      <button disabled aria-label="Repeat"><Repeat size={16} /></button>
+    </div>
+    <div class="seek">
+      <span>{time(drag ?? status.position)}</span>
+      <input type="range" aria-label="Posisi" min="0" max={status.duration || 1} step="1"
+        value={drag ?? status.position} disabled={status.duration <= 0}
+        oninput={(e) => (drag = Number(e.currentTarget.value))}
+        onchange={(e) => seek(Number(e.currentTarget.value))} />
+      <span>{time(status.duration)}</span>
+    </div>
   </div>
-  <span class="note">
+  <div class="right">
     {#if !desktop}
-      Pemutaran hanya di aplikasi desktop
+      <span>Hanya di aplikasi desktop</span>
     {:else if error || status.state === 'Error'}
-      {error || 'Gagal memutar file'}
-    {:else if status.duration > 0}
-      {time(status.position)} / {time(status.duration)}
+      <span class="error" title={error}>{error || 'Gagal memutar file'}</span>
     {/if}
-    <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={() => run('player_open')}><FolderOpen size={18} /></button>
-  </span>
+    <Volume2 size={16} />
+    <input class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
+      oninput={(e) => setVolume(Number(e.currentTarget.value))} />
+    <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={open}><FolderOpen size={18} /></button>
+  </div>
 </footer>
 <style>
-  footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 0 20px; background: var(--bg-surface); border-top: 1px solid var(--border-color); }
-  div { display: flex; gap: 8px; }
+  footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr minmax(240px, 2fr) 1fr; align-items: center; gap: 12px; padding: 0 16px; background: var(--bg-surface); border-top: 1px solid var(--border-color); }
   span { color: var(--text-secondary); font-size: 12px; }
-  .title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
-  .note { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .title, .error { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+  .center { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .buttons { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .main { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-primary); color: #fff; }
+  .main:disabled { opacity: 0.5; }
+  .seek { display: flex; align-items: center; gap: 8px; }
+  .seek input { flex: 1; min-width: 0; }
+  .right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; color: var(--text-secondary); }
+  .volume { width: 80px; }
+  input { accent-color: var(--accent-primary); }
 </style>

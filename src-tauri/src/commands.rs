@@ -63,3 +63,19 @@ pub fn player_status(player: State<'_, Player>) -> Result<Status, String> {
     let slot = player.0.lock().map_err(|e| e.to_string())?;
     Ok(slot.as_ref().map(Controller::status).unwrap_or_default())
 }
+
+#[tauri::command]
+pub fn player_seek(player: State<'_, Player>, seconds: f64) -> Result<(), String> {
+    match player.0.lock().map_err(|e| e.to_string())?.as_mut() {
+        Some(controller) => controller.seek(seconds),
+        None => Ok(()),
+    }
+}
+
+#[tauri::command]
+pub fn player_volume(player: State<'_, Player>, volume: f64) -> Result<(), String> {
+    match player.0.lock().map_err(|e| e.to_string())?.as_mut() {
+        Some(controller) => controller.volume(volume),
+        None => Ok(()),
+    }
+}

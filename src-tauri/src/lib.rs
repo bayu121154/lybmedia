@@ -20,6 +20,8 @@ pub fn run() {
             commands::player_open,
             commands::player_toggle,
             commands::player_status,
+            commands::player_seek,
+            commands::player_volume,
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {

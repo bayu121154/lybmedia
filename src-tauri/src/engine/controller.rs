@@ -47,6 +47,17 @@ impl Controller {
         }
     }
 
+    pub fn seek(&mut self, seconds: f64) -> Result<(), String> {
+        if !self.loaded {
+            return Ok(());
+        }
+        self.mpv.command(&["seek", &seconds.max(0.0).to_string(), "absolute"])
+    }
+
+    pub fn volume(&mut self, volume: f64) -> Result<(), String> {
+        self.mpv.set("volume", &volume.clamp(0.0, 100.0).to_string())
+    }
+
     pub fn status(&self) -> Status {
         if !self.loaded {
             return Status::default();
@@ -106,5 +117,9 @@ mod tests {
         assert_eq!(player.status().state, PlaybackState::Playing);
         player.toggle().unwrap();
         assert_eq!(player.status().state, PlaybackState::Paused);
+        player.volume(40.0).unwrap();
+        player.seek(3.0).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert!(player.status().position >= 2.5);
     }
 }
