@@ -24,5 +24,6 @@
     "@lucide/svelte": "^1.96.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-opener": "^2.7.3"
-  }
+  },
+  "license": "GPL-3.0-or-later"
 }

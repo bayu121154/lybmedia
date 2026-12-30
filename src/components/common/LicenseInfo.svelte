@@ -11,7 +11,7 @@
 
 <section>
   <h3>Lisensi & Atribusi</h3>
-  <p>© 2026 Bayu Adji Setiawan. All rights reserved.</p>
+  <p>© 2026 Bayu Adji Setiawan. Dilisensikan di bawah GNU GPL v3.0 atau versi lebih baru, tanpa garansi. Nama dan logo LYB tidak termasuk dalam lisensi ini.</p>
   <p class="sub">LYBMEDIA dibuat dengan komponen open source berikut:</p>
   <ul>
     {#each credits as item}

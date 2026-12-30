@@ -13,3 +13,6 @@ Available: navigation, themes and appearance settings, About, Support, Updates (
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Catatan](docs/CATATAN.md)
+
+## License
+GPL-3.0-or-later, see [LICENSE](LICENSE). The LYB name and logo are not covered by this license.
