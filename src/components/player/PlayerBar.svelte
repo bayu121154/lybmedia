@@ -86,6 +86,21 @@
     e.preventDefault()
     action()
   }
+
+  function wheelVolume(node: HTMLInputElement) {
+    const onwheel = (e: WheelEvent) => {
+      if (node.disabled || e.deltaY === 0) return
+      e.preventDefault()
+      const min = Number(node.min || 0)
+      const max = Number(node.max || 100)
+      const next = Number(node.value) - Math.sign(e.deltaY) * (max - min) / 20
+      node.value = String(Math.min(max, Math.max(min, next)))
+      node.dispatchEvent(new Event('input', { bubbles: true }))
+      node.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    node.addEventListener('wheel', onwheel, { passive: false })
+    return { destroy: () => node.removeEventListener('wheel', onwheel) }
+  }
 </script>
 <svelte:window onkeydown={key} />
 <footer>
@@ -130,7 +145,7 @@
     <button disabled={status.queue_len === 0} aria-label="Mute" title="Mute (M)" onclick={() => run('player_mute')}>
       {#if status.muted}<VolumeX size={16} />{:else}<Volume2 size={16} />{/if}
     </button>
-    <input class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
+    <input use:wheelVolume class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
       oninput={(e) => setVolume(Number(e.currentTarget.value))} />
     <button disabled={!desktop} aria-label="Tambah ke antrean" title="Tambah ke antrean" onclick={() => pick('player_add')}><ListPlus size={18} /></button>
     <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={() => pick('player_open')}><FolderOpen size={18} /></button>
