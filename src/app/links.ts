@@ -14,8 +14,8 @@ export const socialLinks: ExternalLink[] = [
 ]
 
 export const supportConfig = {
-  imagePath: '', // isi path gambar QR/banner donasi nanti
+  imagePath: '/saweria.jpg',
   links: [
-    { label: 'Link Donasi', icon: 'donate' as BrandIcon, url: '' },
+    { label: 'Saweria', icon: 'donate' as BrandIcon, url: '' },
   ],
 }

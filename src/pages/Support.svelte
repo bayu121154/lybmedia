@@ -24,5 +24,5 @@
   .desc { color: var(--text-secondary); margin: 0 0 16px; }
   .media-slot { margin-bottom: 16px; }
   .placeholder { border: 1px dashed var(--border-color); border-radius: 12px; padding: 48px 16px; text-align: center; color: var(--text-secondary); background: var(--bg-primary); }
-  img { max-width: 100%; border-radius: 12px; display: block; }
+  img { max-width: 100%; max-height: 420px; border-radius: 12px; display: block; }
 </style>
