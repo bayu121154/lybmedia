@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search, Settings } from '@lucide/svelte'
+  import { Search } from '@lucide/svelte'
   let { title, onselect }: { title: string; onselect: (page: string) => void } = $props()
 </script>
 
@@ -7,7 +7,6 @@
   <h1>{title}</h1>
   <div>
     <button aria-label="Search" title="Search" onclick={() => onselect('Search')}><Search size={18} /></button>
-    <button aria-label="Settings" title="Settings" onclick={() => onselect('Settings')}><Settings size={18} /></button>
   </div>
 </header>
 
