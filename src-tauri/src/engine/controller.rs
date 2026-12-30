@@ -27,10 +27,20 @@ pub struct Controller {
 
 impl Controller {
     pub fn new(extra: &[(&str, &str)]) -> Result<Self, String> {
-        let mut options = vec![("vid", "auto"), ("hwdec", "auto-safe"), ("title", "LYBMEDIA - ${media-title}"), ("audio-display", "no"), ("idle", "yes"), ("keep-open", "yes")];
+        let mut options = vec![("vid", "auto"), ("input-vo-keyboard", "yes"), ("hwdec", "auto-safe"), ("title", "LYBMEDIA - ${media-title}"), ("audio-display", "no"), ("idle", "yes"), ("keep-open", "yes")];
         options.extend_from_slice(extra);
         let mpv = Mpv::new(&options)?;
         mpv.command(&["keybind", "CLOSE_WIN", "set pause yes; set vid no"])?;
+        for (key, action) in [
+            ("MBTN_LEFT_DBL", "cycle fullscreen"),
+            ("f", "cycle fullscreen"),
+            ("ESC", "set fullscreen no"),
+            ("SPACE", "cycle pause"),
+            ("LEFT", "seek -5"),
+            ("RIGHT", "seek 5"),
+        ] {
+            mpv.command(&["keybind", key, action])?;
+        }
         Ok(Self { mpv, queue: Queue::default(), loaded: false, eof_handled: false })
     }
 

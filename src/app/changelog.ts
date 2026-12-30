@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.10.0', title: 'Kontrol video', notes: 'Layar penuh dan shortcut di jendela video.' },
   { version: '0.9.0', title: 'Video (awal)', notes: 'Video tampil di jendela terpisah.' },
   { version: '0.8.0', title: 'Cover album', notes: 'Now Playing menampilkan cover, judul, artis, dan album.' },
   { version: '0.7.0', title: 'Now Playing', notes: 'Daftar antrean: pilih atau keluarkan lagu.' },
