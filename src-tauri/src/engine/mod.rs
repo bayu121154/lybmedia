@@ -1,4 +1,5 @@
-// Not connected to the UI or libmpv yet.
 #![allow(dead_code)]
+pub mod controller;
+pub mod mpv;
 pub mod queue;
 pub mod state;

@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.2.3"
+version = "0.3.0"
 description = "A Tauri App"
 authors = ["you"]
 license = "GPL-3.0-or-later"
@@ -25,3 +25,5 @@ tauri = { version = "2.13.1", features = ["tray-icon"] }
 tauri-plugin-log = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+libloading = "0.8"
+tauri-plugin-dialog = "2"

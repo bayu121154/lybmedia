@@ -13,6 +13,14 @@ jobs:
           workspaces: src-tauri
       - run: npm ci
       - run: npm run check
+      - name: Download libmpv
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern "mpv-dev-x86_64-2*.7z" --dir mpv-dl
+          7z x (Get-ChildItem mpv-dl/*.7z).FullName -ompv-dl
+          Copy-Item mpv-dl/libmpv-2.dll src-tauri/libmpv-2.dll
       - run: npx tauri build --bundles nsis
       - uses: actions/upload-artifact@v4
         with:

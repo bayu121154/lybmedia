@@ -1,5 +1,6 @@
 <script lang="ts">
   const credits = [
+    { name: 'mpv / libmpv, FFmpeg', license: 'GPL' },
     { name: 'Tauri', license: 'MIT / Apache-2.0' },
     { name: 'Rust crates: Serde, log', license: 'MIT / Apache-2.0' },
     { name: 'Svelte', license: 'MIT' },

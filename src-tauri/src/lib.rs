@@ -5,6 +5,7 @@ mod tray;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(commands::Player::default())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(w) = tauri::Manager::get_webview_window(app, "main") {
                 let _ = w.unminimize();
@@ -13,8 +14,12 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            commands::player_open,
+            commands::player_toggle,
+            commands::player_status,
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {
