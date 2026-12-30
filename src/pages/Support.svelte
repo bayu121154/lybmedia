@@ -1,28 +1,41 @@
 <script lang="ts">
-  import LinkList from '../components/common/LinkList.svelte'
+  import { isTauri } from '@tauri-apps/api/core'
+  import { openUrl } from '@tauri-apps/plugin-opener'
+  import { Coffee, Heart } from '@lucide/svelte'
   import { supportConfig } from '../app/links'
+
+  const url = supportConfig.links[0].url
+  let error = $state('')
+
+  async function donate() {
+    error = ''
+    try {
+      if (isTauri()) await openUrl(url)
+      else window.open(url, '_blank', 'noopener')
+    } catch {
+      error = 'Link gagal dibuka.'
+    }
+  }
 </script>
 
-<section class="card">
-  <h2>Support LYBMEDIA</h2>
-  <p class="desc">Dukung pengembangan LYBMEDIA oleh Bayu Adji Setiawan.</p>
+<p class="sub">
+  Kalau aplikasi ini bermanfaat, kamu bisa mendukung pengembangnya. Donasi bersifat sukarela.
+  <Coffee size={16} aria-hidden="true" style="vertical-align: -3px" />
+</p>
 
-  <div class="media-slot">
-    {#if supportConfig.imagePath}
-      <img src={supportConfig.imagePath} alt="Donation QR or banner" />
-    {:else}
-      <div class="placeholder">Slot gambar donasi / QRIS (belum diisi)</div>
-    {/if}
-  </div>
-
-  <LinkList links={supportConfig.links} />
+<section>
+  <img src={supportConfig.imagePath} alt="QR donasi Saweria" />
+  <p class="sub">Pindai QR atau buka halaman Saweria.</p>
+  <button onclick={donate} disabled={!url}>
+    <Heart size={16} fill="currentColor" /> Dukung lewat Saweria
+  </button>
+  {#if error}<p role="alert">{error}</p>{/if}
 </section>
 
 <style>
-  .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 24px; max-width: 520px; }
-  h2 { font-size: 18px; margin: 0 0 6px; }
-  .desc { color: var(--text-secondary); margin: 0 0 16px; }
-  .media-slot { margin-bottom: 16px; }
-  .placeholder { border: 1px dashed var(--border-color); border-radius: 12px; padding: 48px 16px; text-align: center; color: var(--text-secondary); background: var(--bg-primary); }
-  img { max-width: 100%; max-height: 420px; border-radius: 12px; display: block; }
+  .sub { color: var(--text-secondary); max-width: 480px; }
+  section { max-width: 480px; padding: 20px; text-align: center; }
+  img { display: block; width: 200px; margin: 0 auto; padding: 8px; background: #fff; border-radius: 12px; }
+  button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; background: var(--accent-primary); color: #fff; font-weight: 600; }
+  button:hover { filter: brightness(1.1); }
 </style>
