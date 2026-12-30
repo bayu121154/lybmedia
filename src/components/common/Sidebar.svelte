@@ -4,7 +4,7 @@
 </script>
 
 <nav>
-  <strong>LYBMEDIA</strong>
+  <strong><img src="/logo.png" alt="" width="28" height="28" style="vertical-align: middle; margin-right: 8px" />LYBMEDIA</strong>
   {#each navigation as group}
     <h2>{group.title}</h2>
     {#each group.items as item}

@@ -1,3 +1,4 @@
+import { RefreshCw } from '@lucide/svelte'
 import {
   House, Disc3, Search, Music, Album, Users, Film, Folder,
   Heart, ListMusic, History, TrendingUp, SlidersHorizontal,
@@ -20,5 +21,5 @@ export const navigation: NavGroup[] = [
     { label: 'Audio Lab', icon: SlidersHorizontal }, { label: 'Visualizer', icon: AudioWaveform },
     { label: 'Lyrics Studio', icon: MicVocal } ] },
   { title: 'App', items: [
-    { label: 'Settings', icon: Settings }, { label: 'Support', icon: HeartHandshake }, { label: 'About', icon: Info } ] },
+    { label: 'Settings', icon: Settings }, { label: 'Support', icon: HeartHandshake }, { label: 'Updates', icon: RefreshCw }, { label: 'About', icon: Info } ] },
 ]

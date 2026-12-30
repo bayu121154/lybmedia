@@ -5,6 +5,7 @@
   import Settings from './pages/Settings.svelte'
   import Support from './pages/Support.svelte'
   import About from './pages/About.svelte'
+  import Updates from './pages/Updates.svelte'
 
   let page = $state('Home')
 </script>
@@ -19,6 +20,8 @@
       <Settings />
     {:else if page === 'Support'}
       <Support />
+    {:else if page === 'Updates'}
+      <Updates />
     {:else if page === 'About'}
       <About />
     {:else}
