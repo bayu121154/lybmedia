@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { Music, X } from '@lucide/svelte'
+  import { Music, X, Heart } from '@lucide/svelte'
 
   type Item = { name: string; current: boolean; path: string }
   type Track = { title: string | null; artist: string | null; album: string | null; cover: string | null }
@@ -11,11 +11,26 @@
   let current = $derived(items.find((i) => i.current))
 
   let track = $state<Track | null>(null)
+  let favorite = $state<boolean | null>(null)
+  async function toggleFavorite() {
+    try {
+      error = ''
+      await invoke('library_favorite', { path })
+      favorite = !favorite
+    } catch (e) {
+      error = String(e)
+    }
+  }
   let path = $derived(current?.path)
+  let format = $derived(path?.split('.').pop()?.toUpperCase() ?? '')
   $effect(() => {
     const wanted = path
     track = null
+    favorite = null
     if (!wanted) return
+    invoke<{ path: string; favorite: boolean }[]>('library_items')
+      .then((list) => { if (wanted === path) favorite = list.find((i) => i.path === wanted)?.favorite ?? null })
+      .catch((e) => (error = String(e)))
     invoke<Track>('player_track')
       .then((t) => { if (wanted === path) track = t })
       .catch((e) => (error = String(e)))
@@ -45,14 +60,23 @@
 {#if items.length === 0}
   <p class="sub">{desktop ? 'Antrean kosong. Buka atau seret file musik ke jendela.' : 'Hanya di aplikasi desktop.'}</p>
 {:else}
-  <div class="now">
+  <div class="now" class:covered={track?.cover}>
+    {#if track?.cover}<img class="backdrop" src={track.cover} alt="" />{/if}
     <div class="art">
-      {#if track?.cover}<img src={track.cover} alt="Cover album" />{:else}<Music size={48} />{/if}
+      {#if track?.cover}<img src={track.cover} alt="Cover album" />{:else}<Music size={64} />{/if}
     </div>
     <div class="info">
       <h2>{track?.title ?? current?.name}</h2>
       {#if track?.artist}<p>{track.artist}</p>{/if}
       {#if track?.album}<p class="sub">{track.album}</p>{/if}
+      <div class="tags">
+        {#if format}<span>{format}</span>{/if}
+        {#if favorite !== null}
+          <button aria-label="Favorit" title="Favorit" onclick={toggleFavorite}>
+            <Heart size={20} fill={favorite ? 'currentColor' : 'none'} />
+          </button>
+        {/if}
+      </div>
     </div>
   </div>
   <h3>Antrean ({items.length})</h3>
@@ -80,4 +104,12 @@
   .art img { width: 100%; height: 100%; object-fit: cover; }
   .info { min-width: 0; }
   .info p { margin: 6px 0 0; font-size: 14px; }
+  .now { position: relative; isolation: isolate; overflow: hidden; flex-wrap: wrap; gap: 24px; padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); }
+  .backdrop { position: absolute; z-index: -1; top: -60px; left: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(48px) brightness(0.4); }
+  .covered, .covered .sub { color: #fff; }
+  .art { width: 240px; height: 240px; }
+  .info { flex: 1 1 200px; }
+  h2 { font-size: 24px; }
+  .tags { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .tags span { font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid currentColor; border-radius: 8px; }
 </style>
