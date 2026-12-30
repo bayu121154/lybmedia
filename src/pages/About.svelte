@@ -2,6 +2,7 @@
   import { isTauri } from '@tauri-apps/api/core'
   import { getVersion } from '@tauri-apps/api/app'
   import LinkList from '../components/common/LinkList.svelte'
+  import LicenseInfo from '../components/common/LicenseInfo.svelte'
   import { socialLinks } from '../app/links'
 
   let version = $state('')
@@ -17,6 +18,8 @@
   <p class="sub">Created by <strong>Bayu Adji Setiawan</strong></p>
   <LinkList links={socialLinks} />
 </section>
+
+<LicenseInfo />
 
 <style>
   section { max-width: 520px; padding: 24px; text-align: center; }
