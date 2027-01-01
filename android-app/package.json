@@ -1,0 +1,1 @@
+{ "name": "lybmedia-android", "private": true, "type": "module", "scripts": { "build": "vite build", "tauri": "tauri" } }

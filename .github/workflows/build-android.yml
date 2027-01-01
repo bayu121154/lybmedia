@@ -1,0 +1,29 @@
+name: Build Android
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi
+      - run: npm ci
+      - name: Build APK
+        working-directory: android-app
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cp src-tauri/android.conf.json src-tauri/tauri.conf.json
+          npx tauri android init --ci
+          npx tauri icon ../src-tauri/icons/icon.png
+          npx tauri android build --debug --apk --target aarch64 armv7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lybmedia-apk
+          path: android-app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
