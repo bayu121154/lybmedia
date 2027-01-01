@@ -41,8 +41,6 @@ jobs:
           path: out/LYBMEDIA.apk
           if-no-files-found: error
       - name: Upload APK to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.app_version.outputs.version }}
-          files: out/LYBMEDIA.apk
-          fail_on_unmatched_files: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ steps.app_version.outputs.version }}" out/LYBMEDIA.apk --clobber
