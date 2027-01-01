@@ -11,6 +11,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import android.provider.OpenableColumns
 import android.util.Base64
 import android.view.View
@@ -37,6 +40,7 @@ class MainActivity : TauriActivity() {
   @Volatile private var art = ""
   private var artKey = ""
   private var ticks = 0
+  private var lastBack = 0L
   private val main = Handler(Looper.getMainLooper())
   private val prefs by lazy { getSharedPreferences("lyb", Context.MODE_PRIVATE) }
   private val tick = object : Runnable {
@@ -72,6 +76,25 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     webView.addJavascriptInterface(Bridge(), "Native")
+    // Dipasang belakangan supaya didahulukan dari handler bawaan
+    webView.post {
+      onBackPressedDispatcher.addCallback(this@MainActivity, object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+          if (webView.canGoBack()) {
+            webView.goBack()
+            return
+          }
+          val now = SystemClock.elapsedRealtime()
+          if (lastBack != 0L && now - lastBack < 2000) {
+            lastBack = 0L
+            moveTaskToBack(true)
+          } else {
+            lastBack = now
+            Toast.makeText(this@MainActivity, "Tekan sekali lagi untuk keluar", Toast.LENGTH_SHORT).show()
+          }
+        }
+      })
+    }
   }
 
   private fun item(uri: String, title: String, artist: String) = MediaItem.Builder()
