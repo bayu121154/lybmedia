@@ -2,6 +2,8 @@
   import { onMount } from 'svelte'
   import { ListMusic, SlidersVertical, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, ListPlus, X, ArrowLeft, Trash2, Info, Coffee, ChevronRight } from '@lucide/svelte'
   import logo from './logo.png'
+  import dev from '../../src/assets/Icon-dev-creator.jpeg'
+  import { Heart, ChevronDown, Code, Globe, AudioLines } from '@lucide/svelte'
 
   const themes = [['kaca', '#8b5cf6'], ['vinyl', '#e08a4e'], ['minimal', '#f7f5f2']]
   const freqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000]
@@ -25,6 +27,8 @@
   const VERSION = '0.3.0'
   const REPO = 'https://github.com/bayu121154/lybmedia'
   const SAWERIA = 'https://saweria.co/LybTech121154'
+  const INSTAGRAM = "https://www.instagram.com/lybtech_121154/"
+  const WEBSITE = ""
   const libs = [
     ['Tauri', 'MIT / Apache-2.0', 'https://tauri.app'],
     ['Svelte', 'MIT', 'https://svelte.dev'],
@@ -159,26 +163,70 @@
     <div class="drawer">
       <div class="bar">
         <button class="icon" aria-label="Kembali" onclick={() => history.back()}><ArrowLeft size={24} /></button>
-        <b>{{ eq: 'Equalizer', list: 'Playlist', about: 'Tentang' }[panel]}</b>
+        <b>{{ eq: 'Equalizer', list: 'Playlist', about: 'Tentang LYBMEDIA' }[panel]}</b>
         {#if panel === 'list'}
           <button class="icon plus" aria-label="Pilih lagu" onclick={() => call('pick')}><ListPlus size={24} /></button>
         {/if}
       </div>
       {#if panel === 'about'}
         <div class="about">
-          <img class="logo" src={logo} alt="" />
-          <h2>LYBMEDIA</h2>
-          <p>Versi {VERSION} · by Bayu Adji Setiawan</p>
+          <div class="hero">
+            <img class="logo" src={logo} alt="" />
+            <h2>LYBMEDIA</h2>
+            <p>Your Music, Your Experience.</p>
+            <div class="badges"><span>v{VERSION}</span><span class="green">Open Source</span></div>
+          </div>
+          <div class="box support">
+            <b><Coffee size={18} /> Dukung pengembangan LYBMEDIA</b>
+            <small>Bantu saya terus mengembangkan aplikasi pemutar musik ini.</small>
+            <button class="donate" onclick={() => call('link', SAWERIA)}><Heart size={16} /> Dukung di Saweria</button>
+          </div>
+          <h3>Tentang Aplikasi</h3>
+          <div class="box">
+            <b>LYBMEDIA Music Player</b>
+            <small>Pemutar musik lokal dengan pengalaman mendengarkan musik yang modern, intuitif, dan personal.</small>
+          </div>
+          <h3>Informasi Aplikasi</h3>
+          <div class="box">
+            <div class="line"><span>Versi aplikasi</span><b>{VERSION}</b></div>
+            <div class="line"><span>Developer</span><b>Bayu Adji Setiawan</b></div>
+            <button class="line" onclick={() => call('link', 'https://www.gnu.org/licenses/gpl-3.0.html')}><span>Lisensi (tanpa garansi)</span><b>GPL-3.0-or-later</b></button>
+          </div>
+          <h3>Developer</h3>
+          <div class="box">
+            <div class="person">
+              <img src={dev} alt="Foto Bayu Adji Setiawan" />
+              <div><b>Bayu Adji Setiawan</b><small>Creator &amp; Developer</small></div>
+            </div>
+            <small>Built with passion, designed for music lovers.</small>
+            <div class="social">
+              <button aria-label="GitHub" onclick={() => call('link', REPO)}>
+                <svg viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
+              </button>
+              {#if INSTAGRAM}
+                <button aria-label="Instagram" onclick={() => call('link', INSTAGRAM)}>
+                  <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>
+                </button>
+              {/if}
+              {#if WEBSITE}
+                <button aria-label="Website" onclick={() => call('link', WEBSITE)}><Globe size={20} /></button>
+              {/if}
+            </div>
+          </div>
+          <h3>Open Source &amp; Credits</h3>
+          <details class="box">
+            <summary><Code size={18} /><b>Technologies &amp; Libraries</b><ChevronDown size={18} /></summary>
+            {#each libs as [name, license, url]}
+              <button class="line" onclick={() => call('link', url)}><span>{name}</span><small>{license}</small></button>
+            {/each}
+          </details>
+          <div class="foot">
+            <AudioLines size={22} />
+            <b>LYBMEDIA</b>
+            <small>Made with passion by Bayu.</small>
+            <small>© {new Date().getFullYear()} Bayu Adji Setiawan · GPL-3.0-or-later</small>
+          </div>
         </div>
-        {#if SAWERIA}
-          <button class="donate" onclick={() => call('link', SAWERIA)}><Coffee size={20} /> Dukung di Saweria</button>
-        {/if}
-        <button class="row" onclick={() => call('link', REPO)}><span>Kode sumber<small>GitHub</small></span><ChevronRight size={18} /></button>
-        <button class="row" onclick={() => call('link', 'https://www.gnu.org/licenses/gpl-3.0.html')}><span>Lisensi<small>GPL-3.0-or-later, tanpa garansi</small></span><ChevronRight size={18} /></button>
-        <b>Atribusi</b>
-        {#each libs as [name, license, url]}
-          <button class="row" onclick={() => call('link', url)}><span>{name}<small>{license}</small></span><ChevronRight size={18} /></button>
-        {/each}
       {:else if panel === 'eq'}
         <div class="presets">
           {#each Object.entries(presets) as [name, values]}
@@ -267,9 +315,27 @@
   li.active { background: #8883; font-weight: 700; }
   .song { flex: 1; min-width: 0; padding: 12px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .chip.sel { background: var(--a); color: #fff; }
-  .about { text-align: center; }
-  .logo { display: block; width: 96px; height: 96px; margin: 0 auto 12px; }
-  .donate { display: flex; flex-shrink: 0; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: var(--a); color: #fff; font-weight: 700; }
-  .row { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; background: #8882; text-align: left; }
-  .row small { display: block; opacity: 0.6; }
+  .about { display: flex; flex-direction: column; flex-shrink: 0; gap: 10px; font-size: 13px; }
+  .about small { display: block; font-size: 12px; opacity: 0.7; }
+  .about h3 { margin: 6px 0 0; font-size: 14px; }
+  .hero, .foot { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .hero p { margin: 0; min-height: 0; }
+  .logo { width: 88px; height: 88px; }
+  .badges { display: flex; gap: 8px; }
+  .badges span { padding: 3px 10px; border-radius: 20px; background: #8b5cf633; font-size: 11px; }
+  .badges .green { background: #22c55e33; }
+  .box { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #8882; }
+  details.box { display: block; }
+  .support { background: #8b5cf626; }
+  .support b, .donate { display: flex; align-items: center; gap: 8px; }
+  .donate { justify-content: center; padding: 12px; border-radius: 12px; background: #8b5cf6; color: #fff; font-weight: 700; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 8px 0; text-align: left; }
+  .line + .line { border-top: 1px solid #8884; }
+  .person { display: flex; align-items: center; gap: 12px; }
+  .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+  .social { display: flex; gap: 18px; }
+  .social svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+  summary b { flex: 1; }
+  .foot { padding: 12px 0; }
 </style>
