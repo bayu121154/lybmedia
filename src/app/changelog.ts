@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.21.0', title: 'Visualizer', notes: 'Visualizer mengikuti musik dengan tiga mode: Batang, Mirror, dan Lingkaran dengan cover.' },
   { version: '0.20.2', title: 'Scroll volume', notes: 'Volume bisa diatur dengan scroll mouse di atas slider.' },
   { version: '0.20.1', title: 'Ikon baru', notes: 'Logo merah diganti ikon baru di aplikasi dan installer.' },
   { version: '0.20.0', title: 'Audio track dan subtitle', notes: 'Pilih audio track dan subtitle, tambah file subtitle, atur jeda subtitle.' },
