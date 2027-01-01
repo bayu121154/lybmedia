@@ -375,3 +375,53 @@ pub fn watch_player(app: tauri::AppHandle) {
         }
     });
 }
+
+#[tauri::command]
+pub fn window_card(window: tauri::WebviewWindow, on: bool, width: f64, height: f64) -> Result<(), String> {
+    use tauri::Manager;
+    static BEFORE: Mutex<Option<(tauri::PhysicalSize<u32>, bool)>> = Mutex::new(None);
+    let mut before = BEFORE.lock().map_err(|e| e.to_string())?;
+    let text = |e: tauri::Error| e.to_string();
+    if on {
+        if before.is_none() {
+            let maximized = window.is_maximized().map_err(text)?;
+            if maximized {
+                window.unmaximize().map_err(text)?;
+            }
+            *before = Some((window.inner_size().map_err(text)?, maximized));
+        }
+        window.set_decorations(false).map_err(text)?;
+        window.set_shadow(false).map_err(text)?;
+        window.set_min_size(None::<tauri::LogicalSize<f64>>).map_err(text)?;
+        window.set_size(tauri::LogicalSize::new(width, height)).map_err(text)?;
+        window.set_resizable(false).map_err(text)?;
+    } else if let Some((size, maximized)) = before.take() {
+        window.set_resizable(true).map_err(text)?;
+        window.set_decorations(true).map_err(text)?;
+        window.set_shadow(true).map_err(text)?;
+        window.set_size(size).map_err(text)?;
+        let config = window.app_handle().config().app.windows.first();
+        if let Some((Some(w), Some(h))) = config.map(|c| (c.min_width, c.min_height)) {
+            window.set_min_size(Some(tauri::LogicalSize::new(w, h))).map_err(text)?;
+        }
+        if maximized {
+            window.maximize().map_err(text)?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn window_drag(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.start_dragging().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn window_minimize(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.minimize().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn window_close(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.close().map_err(|e| e.to_string())
+}

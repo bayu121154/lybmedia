@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "LYBMEDIA",
   "mainBinaryName": "LYBMEDIA",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "identifier": "com.bayu121154.lybmedia",
   "build": {
     "frontendDist": "../dist",
@@ -17,7 +17,8 @@
         "width": 800,
         "height": 600,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "transparent": true
       }
     ],
     "security": {

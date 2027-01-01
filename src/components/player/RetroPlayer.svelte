@@ -78,12 +78,36 @@
     tick()
     return () => (alive = false)
   })
+
+  let cardEl: HTMLDivElement
+
+  function drag(e: MouseEvent) {
+    if (!desktop || e.button !== 0 || (e.target as HTMLElement).closest('button, input, ul')) return
+    invoke('window_drag')
+  }
+
+  onMount(() => {
+    if (!desktop) return
+    const root = document.documentElement
+    root.classList.add('card-window')
+    const size = (on: boolean) =>
+      invoke('window_card', { on, width: cardEl.offsetWidth, height: cardEl.offsetHeight })
+        .catch((e) => (player.error = String(e)))
+    const observer = new ResizeObserver(() => size(true))
+    observer.observe(cardEl)
+    return () => {
+      observer.disconnect()
+      root.classList.remove('card-window')
+      invoke('window_card', { on: false, width: 0, height: 0 })
+    }
+  })
 </script>
 
 <PlayerEngine />
 
 <div class={['stage', theme]}>
-  <div class="card">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="card" bind:this={cardEl} onmousedown={drag}>
     <div class="head">
       <div class="dots">
         {#each themes as [name, color]}
@@ -91,8 +115,10 @@
         {/each}
       </div>
       <div class="tools">
+        <button class="icon" aria-label="Minimize" title="Minimize" onclick={() => run('window_minimize')}>&#8211;</button>
         <button class="icon" aria-label="Kembali ke Modern" title="Kembali ke Modern" onclick={() => setLook('modern')}><LayoutDashboard size={18} /></button>
         <button class="icon" class:on={showList} aria-label="Playlist" title="Playlist" onclick={() => (showList = !showList)}><ListMusic size={20} /></button>
+        <button class="icon" aria-label="Tutup aplikasi" title="Tutup" onclick={() => run('window_close')}>&#10005;</button>
       </div>
     </div>
 
@@ -190,4 +216,8 @@
   li.active { font-weight: 700; }
   .song { flex: 1; min-width: 0; padding: 9px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .tools { display: flex; gap: 6px; }
+  :global(html.card-window), :global(html.card-window body), :global(html.card-window #app) { background: transparent !important; overflow: hidden; margin: 0; }
+  :global(html.card-window body::before), :global(html.card-window body::after) { display: none; }
+  :global(html.card-window) .stage { display: block; min-height: 0; background: transparent; }
+  :global(html.card-window) .card { box-shadow: none; user-select: none; }
 </style>
