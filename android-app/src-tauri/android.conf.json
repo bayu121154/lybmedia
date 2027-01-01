@@ -1,6 +1,6 @@
 {
   "productName": "LYBMEDIA",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "com.bayu121154.lybmedia.mp3",
   "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
   "app": { "windows": [{ "title": "LYBMEDIA" }], "security": { "csp": null } },

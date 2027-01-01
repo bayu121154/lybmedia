@@ -21,6 +21,7 @@ jobs:
           cp src-tauri/android.conf.json src-tauri/tauri.conf.json
           npx tauri android init --ci
           npx tauri icon ../src-tauri/icons/icon.png
+          node patch-android.mjs
           npx tauri android build --debug --apk --target aarch64 armv7
       - uses: actions/upload-artifact@v4
         with:
