@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.26.0', title: 'EQ di Kartu', notes: 'Equalizer dan simpan preset di tampilan Kartu.' },
   { version: '0.25.0', title: 'Jendela Kartu', notes: 'Tampilan Kartu: jendela seukuran kartu, bisa digeser.' },
   { version: '0.24.0', title: 'Tampilan Kartu', notes: 'Tampilan player Kartu: Kaca, Vinyl, dan Minimal, dengan panel Playlist.' },
   { version: '0.23.0', title: 'Visualizer di Now Playing', notes: 'Visualizer menjadi bayangan di latar Now Playing dan mini player, dengan pilihan bentuk.' },

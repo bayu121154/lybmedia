@@ -1,10 +1,10 @@
 [package]
 name = "app"
-version = "0.25.0"
-description = "A Tauri App"
-authors = ["you"]
+version = "0.26.0"
+description = "LYBMEDIA media player"
+authors = ["Bayu Adji Setiawan"]
 license = "GPL-3.0-or-later"
-repository = ""
+repository = "https://github.com/bayu121154/lybmedia"
 edition = "2024"
 rust-version = "1.92"
 

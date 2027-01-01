@@ -3,6 +3,8 @@
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import { ListMusic, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, FolderOpen, ListPlus, X, Volume2 } from '@lucide/svelte'
   import PlayerEngine from './PlayerEngine.svelte'
+  import CardEq from './CardEq.svelte'
+  import { SlidersVertical } from '@lucide/svelte'
   import { LayoutDashboard } from '@lucide/svelte'
   import { setLook } from '../../app/look.svelte'
   import { player, run, pick, seek, setVolume, time, wheelVolume } from './player.svelte'
@@ -11,6 +13,7 @@
   const themes = [['kaca', '#8b5cf6'], ['vinyl', '#e08a4e'], ['minimal', '#f7f5f2']]
   let theme = $state(localStorage.getItem('lybmedia.skin') ?? 'kaca')
   let showList = $state(false)
+  let showEq = $state(false)
   let cover = $state('')
   let bars = $state(Array(32).fill(8))
   let status = $derived(player.status)
@@ -82,7 +85,7 @@
   let cardEl: HTMLDivElement
 
   function drag(e: MouseEvent) {
-    if (!desktop || e.button !== 0 || (e.target as HTMLElement).closest('button, input, ul')) return
+    if (!desktop || e.button !== 0 || (e.target as HTMLElement).closest('button, input, ul, .drawer, .eq')) return
     invoke('window_drag')
   }
 
@@ -117,6 +120,7 @@
       <div class="tools">
         <button class="icon" aria-label="Minimize" title="Minimize" onclick={() => run('window_minimize')}>&#8211;</button>
         <button class="icon" aria-label="Kembali ke Modern" title="Kembali ke Modern" onclick={() => setLook('modern')}><LayoutDashboard size={18} /></button>
+        <button class="icon" aria-label="Equalizer" title="Equalizer" onclick={() => (showEq = true)}><SlidersVertical size={18} /></button>
         <button class="icon" class:on={showList} aria-label="Playlist" title="Playlist" onclick={() => (showList = !showList)}><ListMusic size={20} /></button>
         <button class="icon" aria-label="Tutup aplikasi" title="Tutup" onclick={() => run('window_close')}>&#10005;</button>
       </div>
@@ -155,6 +159,7 @@
         oninput={(e) => setVolume(Number(e.currentTarget.value))} />
     </div>
 
+    {#if showEq}<CardEq onclose={() => (showEq = false)} />{/if}
     {#if showList}
       <div class="drawer">
         <div class="head"><b>Playlist</b><button class="icon" aria-label="Tutup" onclick={() => (showList = false)}><X size={18} /></button></div>
@@ -215,7 +220,7 @@
   li:hover, li.active { background: #8883; }
   li.active { font-weight: 700; }
   .song { flex: 1; min-width: 0; padding: 9px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .tools { display: flex; gap: 6px; }
+  .tools { display: flex; gap: 2px; }
   :global(html.card-window), :global(html.card-window body), :global(html.card-window #app) { background: transparent !important; overflow: hidden; margin: 0; }
   :global(html.card-window body::before), :global(html.card-window body::after) { display: none; }
   :global(html.card-window) .stage { display: block; min-height: 0; background: transparent; }

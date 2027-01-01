@@ -16,3 +16,7 @@ Available: open and drag-and-drop files, play/pause, seek, volume, queue, shuffl
 
 ## License
 GPL-3.0-or-later, see [LICENSE](LICENSE). The LYB name and logo are not covered by this license.
+
+## Lisensi
+
+GPL-3.0-or-later, lihat [LICENSE](LICENSE). Komponen pihak ketiga: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
