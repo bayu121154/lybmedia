@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "LYBMEDIA",
   "mainBinaryName": "LYBMEDIA",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "identifier": "com.bayu121154.lybmedia",
   "build": {
     "frontendDist": "../dist",
@@ -41,6 +41,17 @@
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZCNUQ0QTk3MzNFMUE3NUQKUldSZHArRXpsMHBkKzFXeTZuSkFYcjFWSGI4Y3VaenY1bk1NNElNTitHWHZST2QrelNJbno2UzUK",
+      "endpoints": [
+        "https://github.com/bayu121154/lybmedia/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

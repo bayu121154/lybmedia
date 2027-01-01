@@ -16,6 +16,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![visualizer::visualizer_levels, commands::window_card, commands::window_drag, commands::window_minimize, commands::window_close, commands::window_mini, 

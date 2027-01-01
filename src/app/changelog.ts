@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.27.0', title: 'Tombol update', notes: 'Cek dan pasang versi baru langsung dari aplikasi.' },
   { version: '0.26.0', title: 'EQ di Kartu', notes: 'Equalizer dan simpan preset di tampilan Kartu.' },
   { version: '0.25.0', title: 'Jendela Kartu', notes: 'Tampilan Kartu: jendela seukuran kartu, bisa digeser.' },
   { version: '0.24.0', title: 'Tampilan Kartu', notes: 'Tampilan player Kartu: Kaca, Vinyl, dan Minimal, dengan panel Playlist.' },
