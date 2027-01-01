@@ -110,6 +110,6 @@
 
 <style>
   .modes { display: flex; gap: 8px; margin-bottom: 16px; }
-  button.on { outline: 2px solid var(--accent, #e11d2e); }
+  button.on { outline: 2px solid var(--accent-primary, #e11d2e); }
   canvas { width: 100%; height: auto; }
 </style>
