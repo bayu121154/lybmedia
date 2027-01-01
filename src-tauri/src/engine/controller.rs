@@ -143,8 +143,8 @@ impl Controller {
         self.mpv.set("volume", &volume.clamp(0.0, 100.0).to_string())
     }
 
-    pub fn poll_status(&mut self) -> Result<Status, String> {
-        self.remember();
+    /// Moves to the next track when the current one ends.
+    pub fn advance(&mut self) -> Result<(), String> {
         if self.loaded {
             let eof = self.is("eof-reached");
             if !eof {
@@ -156,6 +156,10 @@ impl Controller {
                 }
             }
         }
+        Ok(())
+    }
+    pub fn poll_status(&mut self) -> Result<Status, String> {
+        self.remember();
         Ok(self.status())
     }
 

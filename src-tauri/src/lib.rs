@@ -86,6 +86,7 @@ pub fn run() {
             tray::setup(app)?;
             let args = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
             commands::open_files(app.handle(), args, "");
+            commands::watch_player(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())

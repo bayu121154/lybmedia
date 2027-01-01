@@ -361,3 +361,17 @@ pub fn window_mini(window: tauri::WebviewWindow, on: bool) -> Result<(), String>
     }
     window.set_always_on_top(on).map_err(text)
 }
+
+/// Runs in Rust so playback continues correctly while the window is minimized.
+pub fn watch_player(app: tauri::AppHandle) {
+    use tauri::Manager;
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        if let Err(e) = with_player(&app.state::<Player>(), false, Controller::advance) {
+            log::warn!("gagal lanjut ke lagu berikutnya: {e}");
+        }
+        if let Err(e) = player_status(app.state(), app.state()) {
+            log::warn!("gagal memperbarui status: {e}");
+        }
+    });
+}
