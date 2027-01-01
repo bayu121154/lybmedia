@@ -15,10 +15,12 @@
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
+  let mini = $state(false)
   const libraryPages = ['Home', 'Search', 'All Music', 'Albums', 'Artists', 'Videos', 'Folders', 'Favorites', 'Recently Played', 'Most Played']
 </script>
 
-<div class="shell">
+<div class={["shell", { mini }]}>
+  {#if !mini}
   <Sidebar active={page} onselect={(next) => (page = next)} />
   <main>
     <Header title={page} onselect={(next) => (page = next)} />
@@ -46,11 +48,13 @@
       <StateView title={page} message="This page is not implemented yet." />
     {/if}
   </main>
-  <PlayerBar />
+  {/if}
+  <PlayerBar bind:mini />
 </div>
 
 <style>
   .shell { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 1fr 80px; height: 100vh; }
   .shell :global(nav), main { min-height: 0; }
   main { overflow-y: auto; padding: 24px 32px; }
+  .shell.mini { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 </style>

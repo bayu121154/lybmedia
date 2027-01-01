@@ -18,7 +18,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![visualizer::visualizer_levels, 
+        .invoke_handler(tauri::generate_handler![visualizer::visualizer_levels, commands::window_mini, 
                         commands::app_info,
             commands::player_open,
             commands::player_add,

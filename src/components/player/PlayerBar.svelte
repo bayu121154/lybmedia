@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import { getCurrentWebview } from '@tauri-apps/api/webview'
-  import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2, VolumeX } from '@lucide/svelte'
+  import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2, VolumeX, PictureInPicture2, Maximize2 } from '@lucide/svelte'
 
   type Status = {
     state: string; title: string | null; position: number; duration: number
@@ -22,6 +22,17 @@
   const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
   let volumeSent = false
+  let { mini = $bindable(false) } = $props()
+  let cover = $state('')
+  let title = $derived(status.title)
+  $effect(() => {
+    if (!mini || !title) return
+    invoke<{ cover?: string | null }>('player_track').then((t) => (cover = t.cover ?? '')).catch(() => (cover = ''))
+  })
+  async function toggleMini() {
+    await run('window_mini', { on: !mini })
+    if (!error) mini = !mini
+  }
   async function refresh() {
     status = await invoke<Status>('player_status')
     if (!volumeSent && status.state !== 'Idle') {
@@ -103,8 +114,9 @@
   }
 </script>
 <svelte:window onkeydown={key} />
-<footer>
+<footer class={{ mini }}>
   <div class="meta">
+    {#if mini && cover}<img src={cover} alt="" />{/if}
     <span class="title">{status.title ?? 'No media loaded'}</span>
     {#if status.queue_len > 1}
       <span class="queue">{status.queue_pos} / {status.queue_len}</span>
@@ -147,6 +159,9 @@
     </button>
     <input use:wheelVolume class="volume" type="range" aria-label="Volume" min="0" max="100" value={volume}
       oninput={(e) => setVolume(Number(e.currentTarget.value))} />
+    <button disabled={!desktop} aria-label="Mini player" title={mini ? 'Kembali' : 'Mini player'} onclick={toggleMini}>
+      {#if mini}<Maximize2 size={16} />{:else}<PictureInPicture2 size={16} />{/if}
+    </button>
     <button disabled={!desktop} aria-label="Tambah ke antrean" title="Tambah ke antrean" onclick={() => pick('player_add')}><ListPlus size={18} /></button>
     <button disabled={!desktop} aria-label="Buka file" title="Buka file" onclick={() => pick('player_open')}><FolderOpen size={18} /></button>
   </div>
@@ -170,4 +185,8 @@
   .volume { width: 80px; }
   select { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; padding: 2px 4px; }
   input { accent-color: var(--accent-primary); }
+  footer.mini { grid-template-columns: 1fr; align-content: center; gap: 10px; padding: 12px; }
+  footer.mini .meta { align-items: center; justify-content: center; }
+  .meta img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
+  footer.mini .right { justify-content: center; }
 </style>

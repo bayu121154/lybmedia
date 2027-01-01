@@ -340,3 +340,24 @@ pub fn open_files(app: &tauri::AppHandle, args: Vec<String>, cwd: &str) {
         log::warn!("gagal membuka file: {e}");
     }
 }
+
+#[tauri::command]
+pub fn window_mini(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
+    static BEFORE: Mutex<Option<(tauri::PhysicalSize<u32>, bool)>> = Mutex::new(None);
+    let mut before = BEFORE.lock().map_err(|e| e.to_string())?;
+    let text = |e: tauri::Error| e.to_string();
+    if on {
+        let maximized = window.is_maximized().map_err(text)?;
+        if maximized {
+            window.unmaximize().map_err(text)?;
+        }
+        *before = Some((window.inner_size().map_err(text)?, maximized));
+        window.set_size(tauri::LogicalSize::new(400.0, 240.0)).map_err(text)?;
+    } else if let Some((size, maximized)) = before.take() {
+        window.set_size(size).map_err(text)?;
+        if maximized {
+            window.maximize().map_err(text)?;
+        }
+    }
+    window.set_always_on_top(on).map_err(text)
+}
