@@ -17,3 +17,9 @@
 - Rilis: backup/restore, installer + portable, lisensi pihak ketiga, auto-update
 - Dokumen: README dan ROADMAP masih versi 0.6.0
 - Sebelum repo public: cek history commit dari data rahasia
+
+## Update v0.21.0
+- Selesai dan dites: Visualizer (Batang, Mirror, Lingkaran)
+- Catatan: suara aplikasi lain ikut tertangkap, dan hanya mengikuti perangkat output default Windows
+- Daftar di atas masih versi 0.15.0, belum dirapikan
+- Berikutnya: tes fitur 0.12.0 sampai 0.20.x, lalu pilih fitur baru
