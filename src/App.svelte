@@ -3,6 +3,7 @@
   import StateView from './components/common/StateView.svelte'
   import PlayerBar from './components/player/PlayerBar.svelte'
   import PlayerEngine from './components/player/PlayerEngine.svelte'
+  import RetroPlayer from './components/player/RetroPlayer.svelte'
   import Spectrum from './components/player/Spectrum.svelte'
   import { isTauri } from '@tauri-apps/api/core'
   import NowPlaying from './pages/NowPlaying.svelte'
@@ -17,10 +18,14 @@
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
+  const retro = location.search.includes('retro')
   let mini = $state(!isTauri() && location.search.includes('mini'))
   const libraryPages = ['Home', 'Search', 'All Music', 'Albums', 'Artists', 'Videos', 'Folders', 'Favorites', 'Recently Played', 'Most Played']
 </script>
 
+{#if retro}
+<RetroPlayer />
+{:else}
 <div class={["shell", { mini }]}>
   {#if !mini}
   <Sidebar active={page} onselect={(next) => (page = next)} />
@@ -54,6 +59,7 @@
   <PlayerEngine />
 </div>
 
+{/if}
 <style>
   .shell { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 1fr 80px; height: 100vh; }
   .shell :global(nav), main { min-height: 0; }
