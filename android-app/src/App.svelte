@@ -24,7 +24,7 @@
   let picked = $state(localStorage.getItem('eqName') ?? Object.keys(presets).find((n) => String(presets[n]) === localStorage.getItem('eq')?.slice(1, -1)) ?? '')
   const VERSION = '0.3.0'
   const REPO = 'https://github.com/bayu121154/lybmedia'
-  const SAWERIA = ''
+  const SAWERIA = 'https://saweria.co/LybTech121154'
   const libs = [
     ['Tauri', 'MIT / Apache-2.0', 'https://tauri.app'],
     ['Svelte', 'MIT', 'https://svelte.dev'],
