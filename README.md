@@ -9,9 +9,6 @@ Phase 2: audio playback with libmpv (in progress). Video output, library and dat
 Available: open and drag-and-drop files, play/pause, seek, volume, queue, shuffle, repeat, keyboard shortcuts, themes, tray, single instance.
 
 ## Docs
-- [Build](docs/BUILD.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
 - [Catatan](docs/CATATAN.md)
 
 ## License
