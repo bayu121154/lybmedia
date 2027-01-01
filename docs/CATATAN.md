@@ -11,6 +11,7 @@ Satu-satunya catatan proyek: status, jejak versi, cara build, dan rencana.
 - Halaman About Windows dan Android boleh beda gaya dulu, diseragamkan nanti
 
 ## Sudah dites
+- Android: pasang LYBMEDIA.apk dari Releases; back dua kali ke latar belakang, musik tetap jalan
 - Windows: Open with (aplikasi tertutup dan terbuka, audio dan video)
 - Windows: Check for updates di 0.27.0 (tampil "Sudah versi terbaru")
 - Windows: tombol Saweria membuka link dengan benar
@@ -19,7 +20,6 @@ Satu-satunya catatan proyek: status, jejak versi, cara build, dan rencana.
 
 ## Belum dites
 - Windows: pasang update dari 0.27.0 ke 0.28.0
-- Android: pasang LYBMEDIA.apk dari Releases
 - Windows: EQ di Kartu, berbagai format audio dan video, menu tray, tombol media keyboard, fitur 0.12-0.21 (resume, antrean tersimpan, EQ Modern, ReplayGain)
 - Android: Buka dengan file audio, cover asli vs vinyl di notifikasi, suara saat ganti tema
 
