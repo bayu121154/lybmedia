@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import { ListMusic, SlidersVertical, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, ListPlus, X, ArrowLeft, Trash2, Info, Coffee, ChevronRight } from '@lucide/svelte'
   import logo from './logo.png'
+  import { Send, AtSign } from '@lucide/svelte'
   import dev from '../../src/assets/Icon-dev-creator.jpeg'
   import { Heart, ChevronDown, Code, Globe, AudioLines } from '@lucide/svelte'
 
@@ -27,7 +28,8 @@
   const VERSION = '0.3.0'
   const REPO = 'https://github.com/bayu121154/lybmedia'
   const SAWERIA = 'https://saweria.co/LybTech121154'
-  const INSTAGRAM = "https://www.instagram.com/lybtech_121154/"
+  const TELEGRAM = "https://t.me/+N9FBVX4t1pwwZGE1"
+  const THREADS = "https://www.threads.com/@lybtech_121154?hl=id"
   const WEBSITE = ""
   const libs = [
     ['Tauri', 'MIT / Apache-2.0', 'https://tauri.app'],
@@ -203,10 +205,11 @@
               <button aria-label="GitHub" onclick={() => call('link', REPO)}>
                 <svg viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
               </button>
-              {#if INSTAGRAM}
-                <button aria-label="Instagram" onclick={() => call('link', INSTAGRAM)}>
-                  <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>
-                </button>
+              {#if TELEGRAM}
+                <button aria-label="Telegram" onclick={() => call('link', TELEGRAM)}><Send size={20} /></button>
+              {/if}
+              {#if THREADS}
+                <button aria-label="Threads" onclick={() => call('link', THREADS)}><AtSign size={20} /></button>
               {/if}
               {#if WEBSITE}
                 <button aria-label="Website" onclick={() => call('link', WEBSITE)}><Globe size={20} /></button>
