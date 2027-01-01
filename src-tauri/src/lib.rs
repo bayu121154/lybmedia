@@ -17,7 +17,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(tauri::generate_handler![visualizer::visualizer_levels, 
                         commands::app_info,
             commands::player_open,
             commands::player_add,
@@ -88,3 +88,4 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+mod visualizer;
