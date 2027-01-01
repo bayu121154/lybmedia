@@ -1,5 +1,7 @@
 name: Build Android
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -8,6 +10,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Get app version
+        id: app_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,8 +30,19 @@ jobs:
           npx tauri icon ../src-tauri/icons/icon.png
           node patch-android.mjs
           npx tauri android build --debug --apk --target aarch64 armv7
-      - uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp android-app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk out/LYBMEDIA.apk
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: lybmedia-apk
-          path: android-app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: out/LYBMEDIA.apk
           if-no-files-found: error
+      - name: Upload APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.app_version.outputs.version }}
+          files: out/LYBMEDIA.apk
+          fail_on_unmatched_files: true
