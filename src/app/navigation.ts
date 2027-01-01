@@ -18,7 +18,7 @@ export const navigation: NavGroup[] = [
     { label: 'Favorites', icon: Heart }, { label: 'Playlists', icon: ListMusic },
     { label: 'Recently Played', icon: History }, { label: 'Most Played', icon: TrendingUp } ] },
   { title: 'Studio', items: [
-    { label: 'Audio Lab', icon: SlidersHorizontal }, { label: 'Visualizer', icon: AudioWaveform },
+    { label: 'Audio Lab', icon: SlidersHorizontal },
     { label: 'Lyrics Studio', icon: MicVocal } ] },
   { title: 'App', items: [
     { label: 'Settings', icon: Settings }, { label: 'Support', icon: HeartHandshake }, { label: 'Updates', icon: RefreshCw }, { label: 'About', icon: Info } ] },

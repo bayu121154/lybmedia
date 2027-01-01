@@ -2,6 +2,8 @@
   import Sidebar from './components/common/Sidebar.svelte'
   import StateView from './components/common/StateView.svelte'
   import PlayerBar from './components/player/PlayerBar.svelte'
+  import Spectrum from './components/player/Spectrum.svelte'
+  import { isTauri } from '@tauri-apps/api/core'
   import NowPlaying from './pages/NowPlaying.svelte'
   import Settings from './pages/Settings.svelte'
   import Support from './pages/Support.svelte'
@@ -11,11 +13,10 @@
   import Playlists from './pages/Playlists.svelte'
   import Lyrics from './pages/Lyrics.svelte'
   import AudioLab from './pages/AudioLab.svelte'
-  import Visualizer from './pages/Visualizer.svelte'
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
-  let mini = $state(false)
+  let mini = $state(!isTauri() && location.search.includes('mini'))
   const libraryPages = ['Home', 'Search', 'All Music', 'Albums', 'Artists', 'Videos', 'Folders', 'Favorites', 'Recently Played', 'Most Played']
 </script>
 
@@ -26,8 +27,6 @@
     <Header title={page} onselect={(next) => (page = next)} />
     {#if libraryPages.includes(page)}
       {#key page}<Library {page} />{/key}
-    {:else if page === 'Visualizer'}
-      <Visualizer />
     {:else if page === 'Audio Lab'}
       <AudioLab />
     {:else if page === 'Lyrics Studio'}
@@ -49,6 +48,7 @@
     {/if}
   </main>
   {/if}
+  {#if mini || page === 'Now Playing'}<Spectrum {mini} />{/if}
   <PlayerBar bind:mini />
 </div>
 
@@ -57,4 +57,6 @@
   .shell :global(nav), main { min-height: 0; }
   main { overflow-y: auto; padding: 24px 32px; }
   .shell.mini { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .shell { position: relative; isolation: isolate; }
+  .shell.mini :global(footer) { background: transparent; }
 </style>
