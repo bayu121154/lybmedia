@@ -320,3 +320,23 @@ pub async fn player_add_subtitle(app: tauri::AppHandle, player: State<'_, Player
     with_player(&player, false, |c| c.add_subtitle(&path))?;
     Ok(())
 }
+
+/// Files from "Open with" or a double click. Explorer starts one process per selected file.
+pub fn open_files(app: &tauri::AppHandle, args: Vec<String>, cwd: &str) {
+    use tauri::Manager;
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let paths: Vec<String> = args.iter()
+        .map(|a| std::path::Path::new(cwd).join(a).to_string_lossy().into_owned())
+        .filter(|p| is_media(p))
+        .collect();
+    if paths.is_empty() {
+        return;
+    }
+    let Ok(mut last) = LAST.lock() else { return };
+    let more = last.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(1500));
+    *last = Some(std::time::Instant::now());
+    let player = app.state::<Player>();
+    if let Err(e) = with_player(&player, true, |c| if more { c.enqueue_many(paths) } else { c.open_many(paths) }) {
+        log::warn!("gagal membuka file: {e}");
+    }
+}

@@ -1,1 +1,34 @@
-{ "bundle": { "resources": { "libmpv-2.dll": "libmpv-2.dll" } } }
+{
+  "bundle": {
+    "resources": {
+      "libmpv-2.dll": "libmpv-2.dll"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp3",
+          "flac",
+          "wav",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff",
+          "aif",
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "webm",
+          "mpg",
+          "mpeg",
+          "ts"
+        ],
+        "name": "LYBMEDIA.Media",
+        "description": "File media LYBMEDIA"
+      }
+    ]
+  }
+}

@@ -8,7 +8,8 @@ mod tray;
 pub fn run() {
     tauri::Builder::default()
         .manage(commands::Player::default())
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            commands::open_files(app, args, &cwd);
             if let Some(w) = tauri::Manager::get_webview_window(app, "main") {
                 let _ = w.unminimize();
                 let _ = w.show();
@@ -83,6 +84,8 @@ pub fn run() {
                 log::warn!("tombol media tidak aktif: {e}");
             }
             tray::setup(app)?;
+            let args = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
+            commands::open_files(app.handle(), args, "");
             Ok(())
         })
         .run(tauri::generate_context!())
