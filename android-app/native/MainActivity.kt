@@ -54,10 +54,12 @@ class MainActivity : TauriActivity() {
       view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
+    addOnNewIntentListener { openFile(it) }
     val future = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlayService::class.java))).buildAsync()
     future.addListener({
       player = future.get()
       restore()
+      if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openFile(intent)
       tick.run()
     }, ContextCompat.getMainExecutor(this))
   }
@@ -97,9 +99,11 @@ class MainActivity : TauriActivity() {
   }
 
   private fun saveList(c: MediaController) {
+    val kept = contentResolver.persistedUriPermissions.map { it.uri.toString() }.toSet()
     val list = JSONArray()
     for (i in 0 until c.mediaItemCount) {
       val m = c.getMediaItemAt(i)
+      if (m.mediaId !in kept) continue
       list.put(JSONObject()
         .put("uri", m.mediaId)
         .put("title", m.mediaMetadata.title?.toString() ?: "")
@@ -144,6 +148,27 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  // File yang dibuka lewat "Buka dengan"
+  private fun openFile(intent: Intent) {
+    val uri = intent.data ?: return
+    if (intent.action != Intent.ACTION_VIEW) return
+    thread {
+      try {
+        val song = describe(uri)
+        act { c ->
+          var index = (0 until c.mediaItemCount).firstOrNull { c.getMediaItemAt(it).mediaId == song.mediaId }
+          if (index == null) {
+            c.addMediaItem(song)
+            index = c.mediaItemCount - 1
+          }
+          c.seekTo(index, 0L)
+          c.prepare()
+          c.play()
+          saveList(c)
+        }
+      } catch (e: Exception) {}
+    }
+  }
   private fun act(block: (MediaController) -> Unit) {
     main.post { player?.let { block(it); update() } }
   }

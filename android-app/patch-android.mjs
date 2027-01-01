@@ -18,6 +18,17 @@ fs.writeFileSync(file, fs.readFileSync(file, 'utf8')
   .replace('<application', permissions + '\n    <application')
   .replace('</application>', service))
 
+const opener = `<intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+            </intent-filter>
+        </activity>`
+fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('</activity>', opener))
 fs.appendFileSync(app + '/build.gradle.kts', `
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
