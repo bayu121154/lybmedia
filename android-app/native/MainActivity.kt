@@ -79,13 +79,18 @@ class MainActivity : TauriActivity() {
     .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).build())
     .build()
 
+  private fun clean(title: String): String {
+    val extension = Regex("\\.(mp3|m4a|aac|flac|wav|ogg|opus)$", RegexOption.IGNORE_CASE)
+    if (!extension.containsMatchIn(title)) return title
+    return title.replace(extension, "").replace(Regex("^(0\\d|\\d{1,2}\\s*[._-])[\\s._-]*"), "")
+  }
   private fun restore() {
     val c = player ?: return
     val list = JSONArray(prefs.getString("list", "[]"))
     if (c.mediaItemCount > 0 || list.length() == 0) return
     val items = (0 until list.length()).map {
       val o = list.getJSONObject(it)
-      item(o.getString("uri"), o.getString("title"), o.getString("artist"))
+      item(o.getString("uri"), clean(o.getString("title")), o.getString("artist"))
     }
     c.setMediaItems(items, prefs.getInt("index", 0).coerceIn(0, items.size - 1), prefs.getLong("position", 0))
     c.prepare()
@@ -116,7 +121,7 @@ class MainActivity : TauriActivity() {
     } finally {
       reader.release()
     }
-    return item(uri.toString(), title, artist)
+    return item(uri.toString(), clean(title), artist)
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -140,7 +145,7 @@ class MainActivity : TauriActivity() {
   }
 
   private fun act(block: (MediaController) -> Unit) {
-    main.post { player?.let(block) }
+    main.post { player?.let { block(it); update() } }
   }
 
   private fun update() {
@@ -149,7 +154,7 @@ class MainActivity : TauriActivity() {
     val key = "${c.currentMediaItemIndex}:${data?.size ?: 0}"
     if (key != artKey) {
       artKey = key
-      art = if (data == null) "" else "data:image/jpeg;base64," + Base64.encodeToString(data, Base64.NO_WRAP)
+      art = if (data == null || c.mediaMetadata.extras?.containsKey("vinyl") == true) "" else "data:image/jpeg;base64," + Base64.encodeToString(data, Base64.NO_WRAP)
     }
     val empty = c.mediaItemCount == 0
     snapshot = JSONObject()
@@ -170,6 +175,12 @@ class MainActivity : TauriActivity() {
   }
 
   inner class Bridge {
+    @JavascriptInterface fun theme(name: String) { prefs.edit().putString("theme", name).apply() }
+    @JavascriptInterface fun link(url: String) {
+      runOnUiThread {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) {}
+      }
+    }
     @JavascriptInterface fun state() = snapshot
     @JavascriptInterface fun cover() = art
     @JavascriptInterface fun pick() {

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import { ListMusic, SlidersVertical, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, ListPlus, X, ArrowLeft, Trash2 } from '@lucide/svelte'
+  import { ListMusic, SlidersVertical, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, ListPlus, X, ArrowLeft, Trash2, Info, Coffee, ChevronRight } from '@lucide/svelte'
 
   const themes = [['kaca', '#8b5cf6'], ['vinyl', '#e08a4e'], ['minimal', '#f7f5f2']]
   const freqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000]
@@ -20,6 +20,34 @@
   let gains = $state(JSON.parse(localStorage.getItem('eq') ?? 'null') ?? [...presets.Normal])
   let saved = $state(JSON.parse(localStorage.getItem('eqSaved') ?? '{}'))
   let presetName = $state('')
+  let picked = $state(localStorage.getItem('eqName') ?? Object.keys(presets).find((n) => String(presets[n]) === localStorage.getItem('eq')?.slice(1, -1)) ?? '')
+  const VERSION = '0.3.0'
+  const REPO = 'https://github.com/bayu121154/lybmedia'
+  const SAWERIA = ''
+  const libs = [
+    ['Tauri', 'MIT / Apache-2.0', 'https://tauri.app'],
+    ['Svelte', 'MIT', 'https://svelte.dev'],
+    ['Lucide Icons', 'ISC', 'https://lucide.dev'],
+    ['AndroidX Media3', 'Apache-2.0', 'https://github.com/androidx/media'],
+    ['Guava', 'Apache-2.0', 'https://github.com/google/guava'],
+  ]
+  let hold = 0
+  function tap(name, change) {
+    Object.assign(s, change)
+    hold = Date.now() + 600
+    call(name)
+  }
+  function pick(name, values) {
+    picked = name
+    localStorage.setItem('eqName', name)
+    gains = [...values]
+    applyEq()
+  }
+  function setTheme(name) {
+    theme = name
+    localStorage.setItem('skin', name)
+    call('theme', name)
+  }
   let panel = $state('')
   let art = $state('')
   let bars = $state(Array(32).fill(4))
@@ -42,6 +70,8 @@
     saved[name] = [...gains]
     localStorage.setItem('eqSaved', JSON.stringify(saved))
     presetName = ''
+    picked = name
+    localStorage.setItem('eqName', name)
   }
 
   function deletePreset(name) {
@@ -51,7 +81,7 @@
 
   function toggle() {
     if (s.index < 0) call('pick')
-    else call('toggle')
+    else tap('toggle', { playing: !s.playing })
   }
 
   onMount(() => {
@@ -60,11 +90,12 @@
       location.reload()
     }
     applyEq()
+    call('theme', theme)
     let coverKey = ''
     const poll = setInterval(() => {
       const next = JSON.parse(call('state') ?? '{}')
       if (!next.tracks) return
-      s = next
+      s = Date.now() < hold ? { ...next, shuffle: s.shuffle, repeat: s.repeat, playing: s.playing } : next
       if (next.cover !== coverKey) {
         coverKey = next.cover
         art = call('cover')
@@ -85,10 +116,11 @@
     <div class="dots">
       {#each themes as [name, color]}
         <button class:sel={theme === name} style:background={color} aria-label={name}
-          onclick={() => { theme = name; localStorage.setItem('skin', name) }}></button>
+          onclick={() => setTheme(name)}></button>
       {/each}
     </div>
     <div class="tools">
+      <button class="icon" aria-label="Tentang" onclick={() => open('about')}><Info size={22} /></button>
       <button class="icon" aria-label="Equalizer" onclick={() => open('eq')}><SlidersVertical size={22} /></button>
       <button class="icon" aria-label="Playlist" onclick={() => open('list')}><ListMusic size={22} /></button>
     </div>
@@ -111,13 +143,13 @@
   </div>
 
   <div class="controls">
-    <button class="icon" class:on={s.shuffle} aria-label="Shuffle" onclick={() => call('shuffle')}><Shuffle size={20} /></button>
+    <button class="icon" class:on={s.shuffle} aria-label="Shuffle" onclick={() => tap('shuffle', { shuffle: !s.shuffle })}><Shuffle size={20} /></button>
     <button class="icon" aria-label="Sebelumnya" onclick={() => call('previous')}><SkipBack size={26} /></button>
     <button class="play" aria-label="Putar atau jeda" onclick={toggle}>
       {#if s.playing}<Pause size={28} />{:else}<Play size={28} />{/if}
     </button>
     <button class="icon" aria-label="Berikutnya" onclick={() => call('next')}><SkipForward size={26} /></button>
-    <button class="icon" class:on={s.repeat !== 0} aria-label="Repeat" onclick={() => call('repeat')}>
+    <button class="icon" class:on={s.repeat !== 0} aria-label="Repeat" onclick={() => tap('repeat', { repeat: [2, 0, 1][s.repeat] })}>
       {#if s.repeat === 1}<Repeat1 size={20} />{:else}<Repeat size={20} />{/if}
     </button>
   </div>
@@ -126,19 +158,34 @@
     <div class="drawer">
       <div class="bar">
         <button class="icon" aria-label="Kembali" onclick={() => history.back()}><ArrowLeft size={24} /></button>
-        <b>{panel === 'eq' ? 'Equalizer' : 'Playlist'}</b>
+        <b>{{ eq: 'Equalizer', list: 'Playlist', about: 'Tentang' }[panel]}</b>
         {#if panel === 'list'}
           <button class="icon plus" aria-label="Pilih lagu" onclick={() => call('pick')}><ListPlus size={24} /></button>
         {/if}
       </div>
-      {#if panel === 'eq'}
+      {#if panel === 'about'}
+        <div class="about">
+          <div class="logo"></div>
+          <h2>LYBMEDIA</h2>
+          <p>Versi {VERSION} · by bayu121154</p>
+        </div>
+        {#if SAWERIA}
+          <button class="donate" onclick={() => call('link', SAWERIA)}><Coffee size={20} /> Dukung di Saweria</button>
+        {/if}
+        <button class="row" onclick={() => call('link', REPO)}><span>Kode sumber<small>GitHub</small></span><ChevronRight size={18} /></button>
+        <button class="row" onclick={() => call('link', 'https://www.gnu.org/licenses/gpl-3.0.html')}><span>Lisensi<small>GPL-3.0-or-later, tanpa garansi</small></span><ChevronRight size={18} /></button>
+        <b>Atribusi</b>
+        {#each libs as [name, license, url]}
+          <button class="row" onclick={() => call('link', url)}><span>{name}<small>{license}</small></span><ChevronRight size={18} /></button>
+        {/each}
+      {:else if panel === 'eq'}
         <div class="presets">
           {#each Object.entries(presets) as [name, values]}
-            <button class="chip" onclick={() => { gains = [...values]; applyEq() }}>{name}</button>
+            <button class="chip" class:sel={picked === name} onclick={() => pick(name, values)}>{name}</button>
           {/each}
           {#each Object.entries(saved) as [name, values]}
-            <span class="chip mine">
-              <button onclick={() => { gains = [...values]; applyEq() }}>{name}</button>
+            <span class="chip mine" class:sel={picked === name}>
+              <button onclick={() => pick(name, values)}>{name}</button>
               <button aria-label="Hapus preset" onclick={() => deletePreset(name)}><Trash2 size={14} /></button>
             </span>
           {/each}
@@ -151,7 +198,7 @@
           <label class="band">
             <span>{hz < 1000 ? hz : `${hz / 1000}K`}</span>
             <input type="range" min="-12" max="12" step="1" value={gains[i]}
-              oninput={(e) => { gains[i] = Number(e.currentTarget.value); applyEq() }} />
+              oninput={(e) => { gains[i] = Number(e.currentTarget.value); picked = ''; localStorage.setItem('eqName', ''); applyEq() }} />
             <span>{gains[i] > 0 ? '+' : ''}{gains[i]}</span>
           </label>
         {/each}
@@ -182,7 +229,10 @@
   .dots button { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #8888; }
   .dots button.sel { outline: 2px solid var(--a); outline-offset: 2px; }
   .icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
-  .icon.on { background: #8883; color: var(--a); }
+  .icon.on { position: relative; color: var(--a); }
+  .icon.on::after { content: ''; position: absolute; bottom: 4px; left: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  button { -webkit-tap-highlight-color: transparent; }
+  button:active { transform: scale(0.92); }
   .kaca .icon.on { color: #c4b5fd; }
   .cover { position: relative; width: min(76vw, 40dvh); aspect-ratio: 1; margin: 0 auto; flex-shrink: 0; border-radius: 28px; overflow: hidden; background: var(--art); }
   .cover img { width: 100%; height: 100%; object-fit: cover; }
@@ -215,4 +265,10 @@
   li { display: flex; align-items: center; border-radius: 10px; padding-left: 10px; font-size: 14px; }
   li.active { background: #8883; font-weight: 700; }
   .song { flex: 1; min-width: 0; padding: 12px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .chip.sel { background: var(--a); color: #fff; }
+  .about { text-align: center; }
+  .logo { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; background: radial-gradient(circle, var(--sheet) 0 7%, var(--a) 8% 32%, #0a0a0a 33%); box-shadow: 0 0 0 1px #8886; }
+  .donate { display: flex; flex-shrink: 0; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: var(--a); color: #fff; font-weight: 700; }
+  .row { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; background: #8882; text-align: left; }
+  .row small { display: block; opacity: 0.6; }
 </style>
