@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.22.1', title: 'Lanjut otomatis', notes: 'Pergantian lagu tetap berjalan saat jendela diminimize.' },
   { version: '0.22.0', title: 'Mini player dan Open With', notes: 'Jendela mini yang selalu di atas, dan buka file media langsung dari Explorer.' },
   { version: '0.21.0', title: 'Visualizer', notes: 'Visualizer mengikuti musik dengan tiga mode: Batang, Mirror, dan Lingkaran dengan cover.' },
   { version: '0.20.2', title: 'Scroll volume', notes: 'Volume bisa diatur dengan scroll mouse di atas slider.' },
