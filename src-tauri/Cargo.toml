@@ -37,3 +37,7 @@ tauri-plugin-global-shortcut = "2"
 [profile.dev]
 debug = 0
 incremental = false
+
+[target."cfg(windows)".dependencies]
+cpal = "0.15"
+rustfft = "6"
