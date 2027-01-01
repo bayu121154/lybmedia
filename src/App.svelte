@@ -2,6 +2,7 @@
   import Sidebar from './components/common/Sidebar.svelte'
   import StateView from './components/common/StateView.svelte'
   import PlayerBar from './components/player/PlayerBar.svelte'
+  import PlayerEngine from './components/player/PlayerEngine.svelte'
   import Spectrum from './components/player/Spectrum.svelte'
   import { isTauri } from '@tauri-apps/api/core'
   import NowPlaying from './pages/NowPlaying.svelte'
@@ -50,6 +51,7 @@
   {/if}
   {#if mini || page === 'Now Playing'}<Spectrum {mini} />{/if}
   <PlayerBar bind:mini />
+  <PlayerEngine />
 </div>
 
 <style>

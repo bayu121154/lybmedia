@@ -1,119 +1,26 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { getCurrentWebview } from '@tauri-apps/api/webview'
   import { FolderOpen, ListPlus, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Volume2, VolumeX, PictureInPicture2, Maximize2 } from '@lucide/svelte'
+  import { player, run, pick, seek, setVolume, time, wheelVolume } from './player.svelte'
 
-  type Status = {
-    state: string; title: string | null; position: number; duration: number
-    queue_pos: number; queue_len: number; has_prev: boolean; has_next: boolean
-    shuffle: boolean; repeat: 'Off' | 'One' | 'All'
-    speed: number; muted: boolean
-  }
   const desktop = isTauri()
-  let status = $state<Status>({
-    state: 'Idle', title: null, position: 0, duration: 0,
-    queue_pos: 0, queue_len: 0, has_prev: false, has_next: false, shuffle: false, repeat: 'Off', speed: 1, muted: false,
-  })
-  let error = $state('')
-  let drag = $state<number | null>(null)
-  let volume = $state(Number(localStorage.getItem('lybmedia.volume') ?? 80))
-
-  const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-
-  let volumeSent = false
+  let status = $derived(player.status)
+  let error = $derived(player.error)
+  let volume = $derived(player.volume)
   let { mini = $bindable(false) } = $props()
   let cover = $state('')
-  let title = $derived(status.title)
+  let title = $derived(player.status.title)
+
   $effect(() => {
     if (!mini || !title) return
     invoke<{ cover?: string | null }>('player_track').then((t) => (cover = t.cover ?? '')).catch(() => (cover = ''))
   })
+
   async function toggleMini() {
     await run('window_mini', { on: !mini })
-    if (!error) mini = !mini
-  }
-  async function refresh() {
-    status = await invoke<Status>('player_status')
-    if (!volumeSent && status.state !== 'Idle') {
-      volumeSent = true
-      await invoke('player_volume', { volume })
-    }
-  }
-  async function run(command: string, args?: Record<string, unknown>) {
-    try {
-      error = ''
-      await invoke(command, args)
-      await refresh()
-    } catch (e) {
-      error = String(e)
-    }
-  }
-  async function pick(command: 'player_open' | 'player_add') {
-    await run(command)
-    if (!error) await run('player_volume', { volume })
-  }
-  async function seek(seconds: number) {
-    await run('player_seek', { seconds })
-    drag = null
-  }
-  function setVolume(value: number) {
-    volume = value
-    localStorage.setItem('lybmedia.volume', String(value))
-    run('player_volume', { volume })
-  }
-  onMount(() => {
-    if (!desktop) return
-    const timer = setInterval(() => refresh().catch((e) => (error = String(e))), 500)
-    return () => clearInterval(timer)
-  })
-
-  onMount(() => {
-    if (!desktop) return
-    const unlisten = getCurrentWebview().onDragDropEvent(async ({ payload }) => {
-      if (payload.type !== 'drop') return
-      await run('player_drop', { paths: payload.paths })
-      if (!error) await run('player_volume', { volume })
-    })
-    return () => { unlisten.then((stop) => stop()) }
-  })
-
-  function key(e: KeyboardEvent) {
-    if (!desktop || e.altKey || e.metaKey) return
-    const target = e.target as HTMLElement
-    if (target.matches('input:not([type=range]), textarea, select')) return
-    const slider = target.matches('input[type=range]')
-    let action: (() => void) | undefined
-    if (e.code === 'Space' && !e.ctrlKey) action = () => { if (!e.repeat) run('player_toggle') }
-    else if (!e.ctrlKey && e.code === 'KeyM') action = () => { if (!e.repeat) run('player_mute') }
-    else if (e.ctrlKey && e.code === 'KeyO') action = () => pick('player_open')
-    else if (e.ctrlKey && e.code === 'ArrowRight') action = () => run('player_next')
-    else if (e.ctrlKey && e.code === 'ArrowLeft') action = () => run('player_prev')
-    else if (e.ctrlKey && e.code === 'ArrowUp') action = () => setVolume(Math.min(100, volume + 5))
-    else if (e.ctrlKey && e.code === 'ArrowDown') action = () => setVolume(Math.max(0, volume - 5))
-    else if (!slider && e.code === 'ArrowRight') action = () => seek(status.position + 5)
-    else if (!slider && e.code === 'ArrowLeft') action = () => seek(Math.max(0, status.position - 5))
-    if (!action) return
-    e.preventDefault()
-    action()
-  }
-
-  function wheelVolume(node: HTMLInputElement) {
-    const onwheel = (e: WheelEvent) => {
-      if (node.disabled || e.deltaY === 0) return
-      e.preventDefault()
-      const min = Number(node.min || 0)
-      const max = Number(node.max || 100)
-      const next = Number(node.value) - Math.sign(e.deltaY) * (max - min) / 20
-      node.value = String(Math.min(max, Math.max(min, next)))
-      node.dispatchEvent(new Event('input', { bubbles: true }))
-      node.dispatchEvent(new Event('change', { bubbles: true }))
-    }
-    node.addEventListener('wheel', onwheel, { passive: false })
-    return { destroy: () => node.removeEventListener('wheel', onwheel) }
+    if (!player.error) mini = !mini
   }
 </script>
-<svelte:window onkeydown={key} />
 <footer class={{ mini }}>
   <div class="meta">
     {#if mini && cover}<img src={cover} alt="" />{/if}
@@ -136,10 +43,10 @@
       </button>
     </div>
     <div class="seek">
-      <span>{time(drag ?? status.position)}</span>
+      <span>{time(player.drag ?? status.position)}</span>
       <input type="range" aria-label="Posisi" min="0" max={status.duration || 1} step="1"
-        value={drag ?? status.position} disabled={status.duration <= 0}
-        oninput={(e) => (drag = Number(e.currentTarget.value))}
+        value={player.drag ?? status.position} disabled={status.duration <= 0}
+        oninput={(e) => (player.drag = Number(e.currentTarget.value))}
         onchange={(e) => seek(Number(e.currentTarget.value))} />
       <span>{time(status.duration)}</span>
     </div>
