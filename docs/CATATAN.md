@@ -3,7 +3,7 @@
 Satu-satunya catatan proyek: status, jejak versi, cara build, dan rencana.
 
 ## Status
-- Windows: v0.26.0, EQ di Kartu sudah dibuat tapi belum dites
+- Windows: v0.28.0, tombol update aktif; pasang update dan EQ di Kartu belum dites
 - Android: 0.3.0, fitur Buka dengan sudah dibuat tapi belum dites
 
 ## Keputusan
@@ -11,6 +11,7 @@ Satu-satunya catatan proyek: status, jejak versi, cara build, dan rencana.
 - Halaman About Windows dan Android boleh beda gaya dulu, diseragamkan nanti
 
 ## Sudah dites
+- Windows: Check for updates di 0.27.0 (tampil "Sudah versi terbaru")
 - Windows: tombol Saweria membuka link dengan benar
 - Windows: putar/jeda/seek/volume, pilih banyak lagu, lanjut otomatis, shuffle, repeat, drag and drop, shortcut keyboard, video, tampilan Kartu 3 gaya, jendela Kartu tanpa bingkai, visualizer
 - Android: pemutar native (MP3, M4A, FLAC, WAV, OGG, Opus), notifikasi media, EQ 10 band + preset simpanan, playlist, panel Tentang
