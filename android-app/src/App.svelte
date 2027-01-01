@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte'
   import { ListMusic, SlidersVertical, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, ListPlus, X, ArrowLeft, Trash2, Info, Coffee, ChevronRight } from '@lucide/svelte'
+  import logo from './logo.png'
 
   const themes = [['kaca', '#8b5cf6'], ['vinyl', '#e08a4e'], ['minimal', '#f7f5f2']]
   const freqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000]
@@ -165,9 +166,9 @@
       </div>
       {#if panel === 'about'}
         <div class="about">
-          <div class="logo"></div>
+          <img class="logo" src={logo} alt="" />
           <h2>LYBMEDIA</h2>
-          <p>Versi {VERSION} · by bayu121154</p>
+          <p>Versi {VERSION} · by Bayu Adji Setiawan</p>
         </div>
         {#if SAWERIA}
           <button class="donate" onclick={() => call('link', SAWERIA)}><Coffee size={20} /> Dukung di Saweria</button>
@@ -267,7 +268,7 @@
   .song { flex: 1; min-width: 0; padding: 12px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .chip.sel { background: var(--a); color: #fff; }
   .about { text-align: center; }
-  .logo { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; background: radial-gradient(circle, var(--sheet) 0 7%, var(--a) 8% 32%, #0a0a0a 33%); box-shadow: 0 0 0 1px #8886; }
+  .logo { display: block; width: 96px; height: 96px; margin: 0 auto 12px; }
   .donate { display: flex; flex-shrink: 0; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: var(--a); color: #fff; font-weight: 700; }
   .row { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; background: #8882; text-align: left; }
   .row small { display: block; opacity: 0.6; }
