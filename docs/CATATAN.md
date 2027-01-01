@@ -33,7 +33,7 @@ Android:
 - 0.3.0 Halaman Tentang + Saweria, tanda preset EQ, cover vinyl sesuai tema, Buka dengan file audio
 
 ## Build
-- Windows: GitHub > Actions > Build Windows > Run workflow. Artifact lybmedia-installer (unsigned; SmartScreen: More info > Run anyway)
+- Windows: Actions > Build Windows. Naikkan versi dulu; installer terbit di Releases (belum bersertifikat; SmartScreen: More info > Run anyway)
 - Android: Actions > Build Android. Artifact lybmedia-apk (debug). Hapus aplikasi lama sebelum memasang
 - Development di Codespaces: npm install lalu npm run dev. Preview browser bukan aplikasi Windows. libmpv dimuat saat runtime, workflow mengunduh libmpv-2.dll
 

@@ -38,7 +38,7 @@ Proyek ini **masih dikembangkan** dan belum punya rilis publik resmi. Sebagian f
 
 ## 🛠️ Build
 
-Lewat GitHub Actions, jalankan **Build Windows** atau **Build Android**, lalu unduh artifact-nya.
+Lewat GitHub Actions: **Build Windows** menerbitkan installer di halaman Releases, **Build Android** menghasilkan APK sebagai artifact.
 
 Untuk pengembangan antarmuka Windows, jalankan `npm ci` lalu `npm run dev`. Pratinjau di browser hanya menampilkan antarmuka, bukan aplikasi penuh.
 
