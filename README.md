@@ -69,7 +69,7 @@ Pemutar media lokal untuk Windows dan Android, tanpa akun dan dirancang tanpa te
 | Pemutaran | Audio dan video (libmpv) | MP3, M4A/AAC, FLAC, WAV, OGG, Opus |
 | Tampilan | Modern, Glass, Vinyl, Minimal | Glass, Vinyl, Minimal |
 | Equalizer | 10 band | 10 band dengan preset tersimpan |
-| Koleksi | Library, favorit, playlist M3U/PLS | Playlist, Open With |
+| Koleksi | Library, favorit, playlist M3U/PLS, Open With | Playlist, Open With |
 | Update dari aplikasi | ✓ | - |
 | Visualizer | ✓ | Dalam pengembangan |
 | Lirik | ✓ | Dalam pengembangan |

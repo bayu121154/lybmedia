@@ -11,6 +11,7 @@ Satu-satunya catatan proyek: status, jejak versi, cara build, dan rencana.
 - Halaman About Windows dan Android boleh beda gaya dulu, diseragamkan nanti
 
 ## Sudah dites
+- Windows: Open with (aplikasi tertutup dan terbuka, audio dan video)
 - Windows: Check for updates di 0.27.0 (tampil "Sudah versi terbaru")
 - Windows: tombol Saweria membuka link dengan benar
 - Windows: putar/jeda/seek/volume, pilih banyak lagu, lanjut otomatis, shuffle, repeat, drag and drop, shortcut keyboard, video, tampilan Kartu 3 gaya, jendela Kartu tanpa bingkai, visualizer
