@@ -1,4 +1,4 @@
- <div align="center">
+<div align="center">
 
 <img src="public/logo.png" width="112" alt="Logo LYBMEDIA">
 
@@ -14,7 +14,7 @@ Pemutar media lokal untuk Windows dan Android, tanpa akun dan dirancang tanpa te
 ![Lisensi](https://img.shields.io/badge/license-GPL--3.0--or--later-8b5cf6)
 ![Status](https://img.shields.io/badge/status-in%20development-f59e0b)
 
-[**Download Windows**](https://github.com/USERNAME/LYBMEDIA/releases/latest) · [**Download Android**](https://github.com/USERNAME/LYBMEDIA/releases/latest) · [Dukung di Saweria](https://saweria.co/LybTech121154)
+[**Download Windows**](https://github.com/bayu121154/lybmedia/releases/latest) · [**Download Android**](https://github.com/bayu121154/lybmedia/releases/latest/download/LYBMEDIA.apk) · [Dukung di Saweria](https://saweria.co/LybTech121154)
 
 </div>
 
@@ -22,17 +22,16 @@ Pemutar media lokal untuk Windows dan Android, tanpa akun dan dirancang tanpa te
 
 ## 📥 Download LYBMEDIA
 
-Dapatkan LYBMEDIA untuk perangkat Windows maupun Android.
-
 | Platform | Download | Format |
 |---|---|---|
-| 🖥️ Windows | [Download Windows](https://github.com/USERNAME/LYBMEDIA/releases/latest) | `.exe` / `.msi` |
-| 📱 Android | [Download Android](https://github.com/USERNAME/LYBMEDIA/releases/latest) | `.apk` |
+| 🖥️ Windows | [Download Windows](https://github.com/bayu121154/lybmedia/releases/latest) | `.exe` |
+| 📱 Android | [Download Android](https://github.com/bayu121154/lybmedia/releases/latest/download/LYBMEDIA.apk) | `.apk` |
 
 **Catatan:**
-- Windows: Unduh installer sesuai arsitektur perangkat.
+- Windows: Di halaman rilis, unduh file yang berakhiran `-setup.exe`.
+- Windows: Versi 0.27.0 ke atas bisa diperbarui lewat menu **Updates** di aplikasi.
 - Android: Aktifkan izin instalasi dari sumber tidak dikenal jika diperlukan.
-- Pastikan mengunduh versi terbaru dari halaman Releases.
+- Android: Jika pemasangan versi baru gagal, hapus dulu aplikasi lama (data aplikasi akan ikut terhapus).
 - Installer Windows saat ini belum memiliki tanda tangan digital.
 
 ---
@@ -48,7 +47,6 @@ Dapatkan LYBMEDIA untuk perangkat Windows maupun Android.
 | Processor | Dual-core | Dual-core atau lebih tinggi |
 | RAM | 2 GB | 4 GB atau lebih |
 | Storage | 200 MB ruang kosong | 500 MB atau lebih |
-| Media | Audio dan video | Audio dan video |
 
 ### Android
 
@@ -58,9 +56,9 @@ Dapatkan LYBMEDIA untuk perangkat Windows maupun Android.
 | API Level | API 24 | API 29+ |
 | RAM | 2 GB | 4 GB atau lebih |
 | Storage | 100 MB ruang kosong | 200 MB atau lebih |
-| Arsitektur | Sesuai dukungan APK | Sesuai dukungan APK |
+| Arsitektur | ARM (arm64-v8a, armeabi-v7a) | arm64-v8a |
 
-*Catatan: Spesifikasi RAM dan penyimpanan merupakan perkiraan kebutuhan praktis, bukan hasil pengujian batas minimum. Kompatibilitas arsitektur Android mengikuti konfigurasi APK yang diterbitkan.*
+*Spesifikasi RAM dan penyimpanan merupakan perkiraan kebutuhan praktis, bukan hasil pengujian batas minimum.*
 
 ---
 
@@ -72,6 +70,7 @@ Dapatkan LYBMEDIA untuk perangkat Windows maupun Android.
 | Tampilan | Modern, Glass, Vinyl, Minimal | Glass, Vinyl, Minimal |
 | Equalizer | 10 band | 10 band dengan preset tersimpan |
 | Koleksi | Library, favorit, playlist M3U/PLS | Playlist, Open With |
+| Update dari aplikasi | ✓ | - |
 | Visualizer | ✓ | Dalam pengembangan |
 | Lirik | ✓ | Dalam pengembangan |
 | Subtitle | ✓ | - |
@@ -82,14 +81,12 @@ Dapatkan LYBMEDIA untuk perangkat Windows maupun Android.
 
 ## 📦 Project Status
 
-LYBMEDIA masih dalam tahap pengembangan aktif.
-
-Beberapa fitur mungkin belum stabil atau belum melalui pengujian menyeluruh.
+LYBMEDIA masih dalam tahap pengembangan aktif. Beberapa fitur mungkin belum stabil atau belum melalui pengujian menyeluruh.
 
 - Installer Windows belum ditandatangani secara digital sehingga Windows SmartScreen mungkin menampilkan peringatan.
 - APK Android saat ini masih menggunakan versi debug.
 - Kompatibilitas perangkat dan performa pemutaran dapat berbeda-beda.
-- Daftar perkembangan dan fitur yang sedang dikerjakan dapat dilihat di [Catatan Pengembangan](docs/CATATAN.md).
+- Daftar perkembangan dapat dilihat di [Catatan Pengembangan](docs/CATATAN.md).
 
 ---
 
@@ -98,7 +95,7 @@ Beberapa fitur mungkin belum stabil atau belum melalui pengujian menyeluruh.
 Build aplikasi dilakukan melalui GitHub Actions.
 
 - **Build Windows:** Menghasilkan installer dan menerbitkannya di halaman Releases.
-- **Build Android:** Menghasilkan APK sebagai GitHub Actions Artifact.
+- **Build Android:** Menghasilkan APK dan mengunggahnya ke halaman Releases.
 
 Untuk menjalankan pengembangan antarmuka Windows:
 
@@ -114,10 +111,10 @@ npm run dev
 ## 🧩 Technology Stack
 
 - **Rust** – Core application
-- **Tauri 2** – Desktop application framework
+- **Tauri 2** – Application framework
 - **Svelte** – User interface
 - **TypeScript** – Application logic
-- **libmpv** – Audio and video playback
+- **libmpv** – Audio and video playback (Windows)
 - **SQLite** – Local database
 - **Kotlin** – Android implementation
 - **AndroidX Media3** – Android media playback
