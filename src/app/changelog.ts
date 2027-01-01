@@ -1,4 +1,5 @@
 export const changelog = [
+  { version: '0.24.0', title: 'Tampilan Kartu', notes: 'Tampilan player Kartu: Kaca, Vinyl, dan Minimal, dengan panel Playlist.' },
   { version: '0.23.0', title: 'Visualizer di Now Playing', notes: 'Visualizer menjadi bayangan di latar Now Playing dan mini player, dengan pilihan bentuk.' },
   { version: '0.22.1', title: 'Lanjut otomatis', notes: 'Pergantian lagu tetap berjalan saat jendela diminimize.' },
   { version: '0.22.0', title: 'Mini player dan Open With', notes: 'Jendela mini yang selalu di atas, dan buka file media langsung dari Explorer.' },

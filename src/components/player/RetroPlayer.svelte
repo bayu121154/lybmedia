@@ -3,6 +3,8 @@
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import { ListMusic, Shuffle, SkipBack, Play, Pause, SkipForward, Repeat, Repeat1, FolderOpen, ListPlus, X, Volume2 } from '@lucide/svelte'
   import PlayerEngine from './PlayerEngine.svelte'
+  import { LayoutDashboard } from '@lucide/svelte'
+  import { setLook } from '../../app/look.svelte'
   import { player, run, pick, seek, setVolume, time, wheelVolume } from './player.svelte'
 
   const desktop = isTauri()
@@ -20,17 +22,61 @@
     localStorage.setItem('lybmedia.skin', name)
   }
 
+  type Item = { name: string; current: boolean; path: string }
+  let items = $state<Item[]>([])
+  let artist = $state('')
+  let songTitle = $state('')
+
   $effect(() => {
-    if (!desktop || !title) return
-    invoke<{ cover?: string | null }>('player_track').then((t) => (cover = t.cover ?? '')).catch(() => (cover = ''))
+    const wanted = title
+    cover = ''
+    artist = ''
+    songTitle = ''
+    if (!desktop || !wanted) return
+    invoke<{ title: string | null; artist: string | null; cover: string | null }>('player_track')
+      .then((t) => {
+        if (wanted !== title) return
+        cover = t.cover ?? ''
+        artist = t.artist ?? ''
+        songTitle = t.title ?? ''
+      })
+      .catch((e) => (player.error = String(e)))
   })
 
-  // Sementara: gerakan contoh, belum dari suara asli
-  onMount(() => {
-    const timer = setInterval(() => {
-      bars = bars.map(() => (playing ? 5 + Math.random() * 26 : 4))
-    }, 180)
+  async function loadList() {
+    items = await invoke<Item[]>('player_queue')
+  }
+
+  async function listAction(command: 'player_jump' | 'player_remove', index: number) {
+    await run(command, { index })
+    await loadList()
+  }
+
+  $effect(() => {
+    if (!desktop || !showList) return
+    loadList()
+    const timer = setInterval(loadList, 500)
     return () => clearInterval(timer)
+  })
+
+  onMount(() => {
+    let alive = true
+    async function tick() {
+      if (!alive) return
+      let delay = 60
+      try {
+        if (!desktop) bars = bars.map(() => 5 + Math.random() * 26)
+        else if (player.status.state === 'Playing') {
+          const levels = await invoke<number[]>('visualizer_levels')
+          bars = bars.map((old, i) => Math.max(4 + Math.min(1, levels[Math.floor(i * 1.5)] ?? 0) * 28, old * 0.8))
+        } else bars = bars.map((old) => Math.max(4, old * 0.8))
+      } catch {
+        delay = 2000
+      }
+      setTimeout(tick, delay)
+    }
+    tick()
+    return () => (alive = false)
   })
 </script>
 
@@ -44,14 +90,19 @@
           <button class:sel={theme === name} style:background={color} aria-label={name} title={name} onclick={() => choose(name)}></button>
         {/each}
       </div>
-      <button class="icon" class:on={showList} aria-label="Playlist" title="Playlist" onclick={() => (showList = !showList)}><ListMusic size={20} /></button>
+      <div class="tools">
+        <button class="icon" aria-label="Kembali ke Modern" title="Kembali ke Modern" onclick={() => setLook('modern')}><LayoutDashboard size={18} /></button>
+        <button class="icon" class:on={showList} aria-label="Playlist" title="Playlist" onclick={() => (showList = !showList)}><ListMusic size={20} /></button>
+      </div>
     </div>
 
     <div class={['cover', { spin: theme === 'vinyl' && playing }]}>
       {#if cover}<img src={cover} alt="" />{/if}
     </div>
 
-    <h2>{status.title ?? 'Belum ada lagu'}</h2>
+    <h2>{songTitle || status.title || 'Belum ada lagu'}</h2>
+    <p class="artist">{artist}</p>
+    {#if player.error}<p class="artist">{player.error}</p>{/if}
     <div class="wave">{#each bars as h}<i style:height="{h}px"></i>{/each}</div>
 
     <input type="range" aria-label="Posisi" min="0" max={status.duration || 1}
@@ -81,7 +132,16 @@
     {#if showList}
       <div class="drawer">
         <div class="head"><b>Playlist</b><button class="icon" aria-label="Tutup" onclick={() => (showList = false)}><X size={18} /></button></div>
-        <p class="note">Daftar lagu disambungkan di tahap berikutnya.</p>
+        <ul>
+          {#each items as item, index}
+            <li class:active={item.current}>
+              <button class="song" onclick={() => listAction('player_jump', index)}>{index + 1}. {item.name}</button>
+              <button aria-label="Keluarkan" onclick={() => listAction('player_remove', index)}><X size={14} /></button>
+            </li>
+          {:else}
+            <li>Belum ada lagu.</li>
+          {/each}
+        </ul>
         <button class="add" onclick={() => pick('player_open')}><FolderOpen size={18} /> Buka MP3 / video</button>
         <button class="add" onclick={() => pick('player_add')}><ListPlus size={18} /> Tambah ke antrean</button>
       </div>
@@ -123,4 +183,11 @@
   .drawer { position: absolute; inset: 0; z-index: 2; padding: 20px 24px; background: var(--sheet); display: flex; flex-direction: column; gap: 12px; text-align: left; }
   .note { flex: 1; font-size: 13px; opacity: 0.6; }
   .add { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px; border-radius: 14px; background: #8883; font-size: 13px; }
+  .artist { margin: -6px 0 10px; min-height: 16px; font-size: 13px; opacity: 0.6; }
+  ul { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 10px; font-size: 13px; }
+  li:hover, li.active { background: #8883; }
+  li.active { font-weight: 700; }
+  .song { flex: 1; min-width: 0; padding: 9px 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tools { display: flex; gap: 6px; }
 </style>

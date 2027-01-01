@@ -4,6 +4,7 @@
   import PlayerBar from './components/player/PlayerBar.svelte'
   import PlayerEngine from './components/player/PlayerEngine.svelte'
   import RetroPlayer from './components/player/RetroPlayer.svelte'
+  import { look } from './app/look.svelte'
   import Spectrum from './components/player/Spectrum.svelte'
   import { isTauri } from '@tauri-apps/api/core'
   import NowPlaying from './pages/NowPlaying.svelte'
@@ -18,12 +19,11 @@
   import Header from './components/common/Header.svelte'
 
   let page = $state('Home')
-  const retro = location.search.includes('retro')
   let mini = $state(!isTauri() && location.search.includes('mini'))
   const libraryPages = ['Home', 'Search', 'All Music', 'Albums', 'Artists', 'Videos', 'Folders', 'Favorites', 'Recently Played', 'Most Played']
 </script>
 
-{#if retro}
+{#if look.name === 'kartu'}
 <RetroPlayer />
 {:else}
 <div class={["shell", { mini }]}>

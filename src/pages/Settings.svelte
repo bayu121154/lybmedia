@@ -1,5 +1,6 @@
 <script lang="ts">
   import StateView from '../components/common/StateView.svelte'
+  import { look, setLook } from '../app/look.svelte'
   import { themes, getTheme, setTheme, type ThemeId } from '../app/theme'
   import { accents, getPrefs, setPrefs, type Prefs } from '../app/prefs'
 
@@ -30,6 +31,11 @@
 
 {#if tab === 'Appearance'}
   <section>
+    <h2>Tampilan player</h2>
+    <div class="row">
+      <button class:active={look.name === 'modern'} onclick={() => setLook('modern')}>Modern</button>
+      <button class:active={look.name === 'kartu'} onclick={() => setLook('kartu')}>Kartu</button>
+    </div>
     <h2>Tema</h2>
     <div class="themes">
       {#each themes as item}
