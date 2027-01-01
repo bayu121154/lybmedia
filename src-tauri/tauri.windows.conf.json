@@ -1,7 +1,10 @@
 {
   "bundle": {
     "resources": {
-      "libmpv-2.dll": "libmpv-2.dll"
+      "libmpv-2.dll": "libmpv-2.dll",
+      "../LICENSE": "LICENSE",
+      "../THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md",
+      "LIBMPV-VERSION.txt": "LIBMPV-VERSION.txt"
     },
     "fileAssociations": [
       {

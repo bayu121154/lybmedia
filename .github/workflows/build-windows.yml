@@ -16,13 +16,20 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Download libmpv
+        id: mpv
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern "mpv-dev-x86_64-2*.7z" --dir mpv-dl
-          7z x (Get-ChildItem mpv-dl/*.7z).FullName -ompv-dl
+          $repo = "shinchiro/mpv-winbuild-cmake"
+          $tag = gh release view --repo $repo --json tagName --jq .tagName
+          gh release download $tag --repo $repo --pattern "mpv-dev-x86_64-2*.7z" --dir mpv-dl
+          $file = Get-ChildItem mpv-dl/*.7z
+          7z x $file.FullName -ompv-dl
           Copy-Item mpv-dl/libmpv-2.dll src-tauri/libmpv-2.dll
+          $info = "$($file.Name) (https://github.com/$repo/releases/tag/$tag)"
+          "libmpv: $info" | Set-Content src-tauri/LIBMPV-VERSION.txt
+          "info=$info" >> $env:GITHUB_OUTPUT
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -31,5 +38,7 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: LYBMEDIA v__VERSION__
-          releaseBody: Installer Windows. Belum ditandatangani sertifikat, SmartScreen bisa menampilkan peringatan.
+          releaseBody: |
+            Installer Windows. Belum ditandatangani sertifikat, SmartScreen bisa menampilkan peringatan.
+            libmpv: ${{ steps.mpv.outputs.info }}
           args: --bundles nsis --config src-tauri/release.conf.json

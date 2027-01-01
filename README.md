@@ -148,6 +148,16 @@ Every support means a lot. Thank you!
 
 ---
 
+## 🙏 Kredit
+
+- [mpv / libmpv](https://github.com/mpv-player/mpv): mesin pemutar di Windows.
+- [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake): penyedia build `libmpv-2.dll`.
+- [FFmpeg](https://ffmpeg.org): decoder media yang dipakai libmpv.
+
+Rincian lisensi ada di [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+---
+
 ## 📄 License
 
 LYBMEDIA didistribusikan menggunakan lisensi [GPL-3.0-or-later](LICENSE).
